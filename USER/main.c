@@ -321,7 +321,7 @@ int main(void)
 		}
 		printf("hello %d,%d\n",g_uart1_recv_len, g_uart2_recv_len);
 		memset(temp,0,16);
-		sprintf(temp,"%d\n",g_uart2_recv_len);
+		sprintf(temp,"uart2 recvlen:%d\n",g_uart2_recv_len);
 		for(i=0; i< strlen(temp); i++)
 		{
 			USART_SendData(USART2,temp[i]);
