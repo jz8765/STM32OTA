@@ -300,7 +300,7 @@ void uart2_init(u32 baud){
 int main(void)
  {	
 	int i;
-	 char temp[16];
+	 char temp[24];
 	delay_init();	    	//延时函数初始化,通过Systick中断实现1ms延时功能  
 	usart3_init();
 	uart1_init(9600);
@@ -320,7 +320,7 @@ int main(void)
 				}
 		}
 		printf("hello %d,%d\n",g_uart1_recv_len, g_uart2_recv_len);
-		memset(temp,0,16);
+		memset(temp,0,sizeof(temp));
 		sprintf(temp,"uart2 recvlen:%d\n",g_uart2_recv_len);
 		for(i=0; i< strlen(temp); i++)
 		{
