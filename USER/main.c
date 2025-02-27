@@ -15,6 +15,7 @@
 #include "uart.h"
 #include "24c08.h"
 #include "adc.h"
+#include "gpio.h"
 
 extern uint16_t Uart3RxLen;
 extern uint8_t Uart3Rxbuf[512];
@@ -27,6 +28,7 @@ int main(void)
  {	
 	int i;
 	uint8_t bTmp = 0;
+	uint16_t voltage = 0;
 	char temp[24];
 	delay_init();	    	//延时函数初始化,通过Systick中断实现1ms延时功能  
 	//三个串口初始化
@@ -44,6 +46,10 @@ int main(void)
 	//ADC初始化
 	ADC_GPIO_Config_Init();
 	ADC_Config_Init();
+	 
+	 //GPIO初始化
+	GPIO_Config_InitPB4();
+	GPIO_Config_InitPB();
 	
 	while(1)
 	{
@@ -57,9 +63,43 @@ int main(void)
 				}
 		}
 		
+		voltage = GetVoltage();
 		
+		printf("hello %d,%d,ee:%d,vol:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage);
+		if (voltage > 100)
+		{
+			GPIO_SetBits(GPIOB,GPIO_Pin_0);
+			GPIO_SetBits(GPIOB,GPIO_Pin_1);
+			GPIO_SetBits(GPIOB,GPIO_Pin_2);
+			GPIO_SetBits(GPIOB,GPIO_Pin_4);//PB4输出高
+			GPIO_SetBits(GPIOB,GPIO_Pin_5);
+			GPIO_SetBits(GPIOB,GPIO_Pin_6);
+			GPIO_SetBits(GPIOB,GPIO_Pin_7);
+			GPIO_SetBits(GPIOB,GPIO_Pin_8);
+			GPIO_SetBits(GPIOB,GPIO_Pin_9);
+			GPIO_SetBits(GPIOB,GPIO_Pin_12);
+			GPIO_SetBits(GPIOB,GPIO_Pin_13);
+			GPIO_SetBits(GPIOB,GPIO_Pin_14);
+			GPIO_SetBits(GPIOB,GPIO_Pin_15);
+		}
+		else
+		{
+			GPIO_ResetBits(GPIOB,GPIO_Pin_0);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_1);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_2);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_4);//PB4输出低
+			GPIO_ResetBits(GPIOB,GPIO_Pin_5);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_6);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_7);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_8);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_9);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_12);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_13);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_14);
+			GPIO_ResetBits(GPIOB,GPIO_Pin_15);
+		}
 		
-		printf("hello %d,%d,ee:%d,vol:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,GetVoltage());
+			
 		memset(temp,0,sizeof(temp));
 		sprintf(temp,"uart2 recvlen:%d\n",g_uart2_recv_len);
 		for(i=0; i< strlen(temp); i++)

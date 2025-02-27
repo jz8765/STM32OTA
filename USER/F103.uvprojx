@@ -443,6 +443,16 @@
               <FileType>5</FileType>
               <FilePath>..\SYSTEM\common\adc.h</FilePath>
             </File>
+            <File>
+              <FileName>gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\SYSTEM\common\gpio.c</FilePath>
+            </File>
+            <File>
+              <FileName>gpio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\SYSTEM\common\gpio.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

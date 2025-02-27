@@ -36,3 +36,4 @@
 ..\obj\main.o: ..\SYSTEM\common\uart.h
 ..\obj\main.o: ..\SYSTEM\common\24c08.h
 ..\obj\main.o: ..\SYSTEM\common\adc.h
+..\obj\main.o: ..\SYSTEM\common\gpio.h
