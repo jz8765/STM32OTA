@@ -36,9 +36,10 @@ int main(void)
 	//EEPROM初始化
 	IIC_GPIO_Config_Init();
 	IIC_Init();
-	delay_ms(100);
-	AT24C08_WriteOneByte(0,0x33);//0地址写入0x33
-	bTmp = AT24C08_ReadOneByte(0);
+	//delay_ms(100);
+	//AT24C08_WriteOneByte(0,0x33);//0地址写入0x33 
+	//bTmp = AT24C08_ReadOneByte(0);
+	
 	while(1)
 	{
 		if(Uart3_RecvFlag()==1)//如果接收到串口数据
