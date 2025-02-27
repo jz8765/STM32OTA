@@ -1,0 +1,3 @@
+PC.10,PC.11 :  USART3
+PA.9,PA.19 : USART1 printf
+PA.2, PA.3 : USART2
