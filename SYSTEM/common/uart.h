@@ -1,0 +1,21 @@
+#ifndef _UART_H_
+#define _UART_H_
+#include "sys.h"
+
+uint8_t Uart3Recv_Clear(void);
+uint8_t Uart3_RecvFlag(void);
+void HAL_UART3_RxCpltCallback(void);
+void UART3_RecvDealwith(void);
+void USART3_GPIO_Config_Init(void);
+void USART3_RCC_Configuration(void);
+void USART3_Config_Init(void);
+void USART3_NVIC_Configuration(void);
+void usart3_init(void);
+
+
+void HAL_UART1_RxCpltCallback(void);
+void uart1_init(u32 bound);
+void HAL_UART2_RxCpltCallback(void);
+void uart2_init(u32 baud);
+
+#endif
