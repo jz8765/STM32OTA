@@ -14,6 +14,7 @@
 
 #include "uart.h"
 #include "24c08.h"
+#include "adc.h"
 
 extern uint16_t Uart3RxLen;
 extern uint8_t Uart3Rxbuf[512];
@@ -38,7 +39,11 @@ int main(void)
 	IIC_Init();
 	//delay_ms(100);
 	//AT24C08_WriteOneByte(0,0x33);//0地址写入0x33 
-	//bTmp = AT24C08_ReadOneByte(0);
+	bTmp = AT24C08_ReadOneByte(0);
+	 
+	//ADC初始化
+	ADC_GPIO_Config_Init();
+	ADC_Config_Init();
 	
 	while(1)
 	{
@@ -51,7 +56,10 @@ int main(void)
 					while (RESET == USART_GetFlagStatus(USART3, USART_FLAG_TC));//发送完成判断
 				}
 		}
-		printf("hello %d,%d,ee:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp);
+		
+		
+		
+		printf("hello %d,%d,ee:%d,vol:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,GetVoltage());
 		memset(temp,0,sizeof(temp));
 		sprintf(temp,"uart2 recvlen:%d\n",g_uart2_recv_len);
 		for(i=0; i< strlen(temp); i++)
