@@ -34,3 +34,4 @@
 ..\obj\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 ..\obj\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 ..\obj\main.o: ..\SYSTEM\common\uart.h
+..\obj\main.o: ..\SYSTEM\common\24c08.h

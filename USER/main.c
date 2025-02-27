@@ -11,7 +11,9 @@
 #include "string.h"
 #include "stdio.h"
 #include "stdarg.h"
+
 #include "uart.h"
+#include "24c08.h"
 
 extern uint16_t Uart3RxLen;
 extern uint8_t Uart3Rxbuf[512];
@@ -23,14 +25,20 @@ extern uint16_t g_uart2_recv_len;
 int main(void)
  {	
 	int i;
-	 char temp[24];
+	uint8_t bTmp = 0;
+	char temp[24];
 	delay_init();	    	//延时函数初始化,通过Systick中断实现1ms延时功能  
+	//三个串口初始化
 	usart3_init();
 	uart1_init(9600);
 	uart2_init(9600);
-	
-	
 	 
+	//EEPROM初始化
+	IIC_GPIO_Config_Init();
+	IIC_Init();
+	delay_ms(100);
+	AT24C08_WriteOneByte(0,0x33);//0地址写入0x33
+	bTmp = AT24C08_ReadOneByte(0);
 	while(1)
 	{
 		if(Uart3_RecvFlag()==1)//如果接收到串口数据
@@ -42,7 +50,7 @@ int main(void)
 					while (RESET == USART_GetFlagStatus(USART3, USART_FLAG_TC));//发送完成判断
 				}
 		}
-		printf("hello %d,%d\n",g_uart1_recv_len, g_uart2_recv_len);
+		printf("hello %d,%d,ee:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp);
 		memset(temp,0,sizeof(temp));
 		sprintf(temp,"uart2 recvlen:%d\n",g_uart2_recv_len);
 		for(i=0; i< strlen(temp); i++)
