@@ -8,5 +8,7 @@ extern void GPIO_Config_InitPAInput(void);
 extern uint8_t ReadPA1(void);
 extern uint8_t ReadPA0(void);
 extern uint8_t ReadPA5(void);
+
+extern void GPIO_Config_InitPAOutput(void);
 #endif
 

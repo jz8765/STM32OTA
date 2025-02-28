@@ -52,6 +52,7 @@ int main(void)
 	GPIO_Config_InitPB();
 	
 	GPIO_Config_InitPAInput();
+	GPIO_Config_InitPAOutput();
 	
 	while(1)
 	{
@@ -83,6 +84,11 @@ int main(void)
 			GPIO_SetBits(GPIOB,GPIO_Pin_13);
 			GPIO_SetBits(GPIOB,GPIO_Pin_14);
 			GPIO_SetBits(GPIOB,GPIO_Pin_15);
+			GPIO_SetBits(GPIOA,GPIO_Pin_6);
+			GPIO_SetBits(GPIOA,GPIO_Pin_7);
+			GPIO_SetBits(GPIOA,GPIO_Pin_8);
+			GPIO_SetBits(GPIOA,GPIO_Pin_11);
+			GPIO_SetBits(GPIOA,GPIO_Pin_12);
 		}
 		else
 		{
@@ -99,6 +105,11 @@ int main(void)
 			GPIO_ResetBits(GPIOB,GPIO_Pin_13);
 			GPIO_ResetBits(GPIOB,GPIO_Pin_14);
 			GPIO_ResetBits(GPIOB,GPIO_Pin_15);
+			GPIO_ResetBits(GPIOA,GPIO_Pin_6);
+			GPIO_ResetBits(GPIOA,GPIO_Pin_7);
+			GPIO_ResetBits(GPIOA,GPIO_Pin_8);
+			GPIO_ResetBits(GPIOA,GPIO_Pin_11);
+			GPIO_ResetBits(GPIOA,GPIO_Pin_12);
 		}
 		
 			
