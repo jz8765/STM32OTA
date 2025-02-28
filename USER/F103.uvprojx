@@ -453,6 +453,16 @@
               <FileType>5</FileType>
               <FilePath>..\SYSTEM\common\gpio.h</FilePath>
             </File>
+            <File>
+              <FileName>4G.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\SYSTEM\common\4G.c</FilePath>
+            </File>
+            <File>
+              <FileName>4G.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\SYSTEM\common\4G.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

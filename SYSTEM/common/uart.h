@@ -11,6 +11,7 @@ void USART3_RCC_Configuration(void);
 void USART3_Config_Init(void);
 void USART3_NVIC_Configuration(void);
 void usart3_init(void);
+int usart3_send(unsigned char* pBuff, int iLen);
 
 
 void HAL_UART1_RxCpltCallback(void);

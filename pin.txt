@@ -1,6 +1,6 @@
 PC.10,PC.11 :  USART3
-PA.9,PA.10 : USART1 printf
-PA.2, PA.3 : USART2
+PA.9,PA.10 : USART1 printf for debug
+PA.2, PA.3 : USART2 4G模块
 PB.10, PB.11:EEPROM(24C04) IIC
 PA.4 ADC
 

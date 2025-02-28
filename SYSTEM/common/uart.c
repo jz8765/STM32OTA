@@ -4,14 +4,19 @@
 #include "stdio.h"
 #include "stdarg.h"
 
+#define UART3_BUFF_LEN 512
+
 volatile uint8_t UartRxData;
-uint8_t Uart3Txbuf[512]={1,2,3,4,5,6,7,8,9,10};//发送缓冲
-uint8_t Uart3Rxbuf[512],Uart3IntRxbuf[512];//接收缓冲
+//uint8_t Uart3Txbuf[UART3_BUFF_LEN]={0};//发送缓冲
+uint8_t Uart3Rxbuf[UART3_BUFF_LEN],Uart3IntRxbuf[UART3_BUFF_LEN];//接收缓冲
 uint16_t Uart3RxIndex=0,Uart3RxFlag,Uart3RxLen=0,Uart3RxTimer,Uart3RxOKFlag,Uart3IntRxLen;
 
 //串口清除
 uint8_t Uart3Recv_Clear(void)
 {
+	//memset(Uart3Txbuf,0,sizeof(Uart3Txbuf));
+	memset(Uart3Rxbuf,0,sizeof(Uart3Rxbuf));
+	memset(Uart3IntRxbuf,0,sizeof(Uart3IntRxbuf));
 	Uart3RxOKFlag=0;
 	Uart3RxLen=0;
 	Uart3IntRxLen=0;
@@ -22,6 +27,7 @@ uint8_t Uart3Recv_Clear(void)
 //接收标志函数，返回0说明没收据接收，返回1说明有数据收到
 uint8_t Uart3_RecvFlag(void)
 {
+	//printf("%s:%d rxLen:%d\n",__func__,__LINE__,Uart3RxLen);
 		if(Uart3RxOKFlag==0x55)
 		{
 			Uart3RxOKFlag=0;
@@ -35,12 +41,10 @@ uint8_t Uart3_RecvFlag(void)
 //串口3在1字节接收完成回调函数，中断服务程序USART3_IRQHandler
 void HAL_UART3_RxCpltCallback(void)
 {
-	
-
 		Uart3RxFlag=0x55;//接收标志置位
 		Uart3IntRxbuf[Uart3RxIndex]= USART_ReceiveData(USART3);//数据写入缓冲区
 		Uart3RxIndex++;//记载数目加1
-		if(Uart3RxIndex>=512)//缓冲区是512字节，如果存满，归零
+		if(Uart3RxIndex>=UART3_BUFF_LEN)//缓冲区是512字节，如果存满，归零
 		{
 			Uart3RxIndex=0;
 		}
@@ -54,11 +58,12 @@ void UART3_RecvDealwith(void)
 	{
 		if(Uart3IntRxLen<Uart3RxIndex)//UartIntRxLen小于UartRxIndex，说明有收到新的数据，把接收长度增加
 		{
-		Uart3IntRxLen=Uart3RxIndex;
-		}else
+			Uart3IntRxLen=Uart3RxIndex;
+		}
+		else
 		{
 			Uart3RxTimer++;
-			if(Uart3RxTimer>=50)//50ms,等待，没收到新数据，说明已经收完一帧
+			if(Uart3RxTimer>=80)//50ms,等待，没收到新数据，说明已经收完一帧
 			{
 				Uart3RxTimer=0;
 				Uart3RxFlag=0;
@@ -101,7 +106,7 @@ void USART3_Config_Init(void)
 {
 	USART_InitTypeDef USART_InitStructure;
 	
-  USART_InitStructure.USART_BaudRate = 9600;
+  USART_InitStructure.USART_BaudRate = 115200;
   USART_InitStructure.USART_WordLength = USART_WordLength_8b;
   USART_InitStructure.USART_StopBits = USART_StopBits_1;
   USART_InitStructure.USART_Parity = USART_Parity_No;
@@ -126,7 +131,6 @@ void USART3_NVIC_Configuration(void)
   NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;
   NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
   NVIC_Init(&NVIC_InitStructure);
-
 }
 
 void usart3_init(void)
@@ -135,7 +139,33 @@ void usart3_init(void)
 	USART3_NVIC_Configuration();//中断接收使能
 	USART3_GPIO_Config_Init();	//USART3管脚PC10,PC11初始化
 	USART3_Config_Init();//USART3配置，波特率9600，8位数据，1位停止位，无校验
+	Uart3Recv_Clear(); //清空缓存
 }
+int usart3_send(unsigned char* pBuff, int iLen)
+{
+	int i = 0;
+	if (NULL == pBuff)
+	{
+		printf("error:%s:%d NULL pointer.\n",__func__,__LINE__);
+		return -1;
+	}
+	if (iLen <= 0)
+	{
+		printf("error:%s:%d illegal len:%d\n",__func__,__LINE__,iLen);
+		return iLen;
+	}
+	Uart3Recv_Clear();//发送前清除一下接收缓存
+	for(i=0; i<iLen; i++)
+	{
+		USART_ClearFlag(USART3, USART_FLAG_TC);
+		USART_SendData(USART3, pBuff[i]);
+		printf("send:%c\n",pBuff[i]);
+		while (RESET == USART_GetFlagStatus(USART3, USART_FLAG_TC));//发送完成判断
+	}
+	return i;
+}
+
+
 
 //以下是USART1相关的代码
 uint16_t g_uart1_recv_len = 0;

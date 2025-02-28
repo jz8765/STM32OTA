@@ -83,7 +83,7 @@ void PendSV_Handler(void)
 void SysTick_Handler(void)
 {
 	TimingDelay_Decrement();
-	 UART3_RecvDealwith();//1ms调用查询一次是否有新数据
+	UART3_RecvDealwith();//1ms调用查询一次是否有新数据
 }
 
 void USART3_IRQHandler(void)
