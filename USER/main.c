@@ -51,6 +51,8 @@ int main(void)
 	GPIO_Config_InitPB4();
 	GPIO_Config_InitPB();
 	
+	GPIO_Config_InitPAInput();
+	
 	while(1)
 	{
 		if(Uart3_RecvFlag()==1)//如果接收到串口数据
@@ -65,7 +67,7 @@ int main(void)
 		
 		voltage = GetVoltage();
 		
-		printf("hello %d,%d,ee:%d,vol:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage);
+		printf("hello %d,%d,ee:%d,vol:%d,pa1:%d, pa0:%d, pa5:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage,ReadPA1(),ReadPA0(),ReadPA5());
 		if (voltage > 100)
 		{
 			GPIO_SetBits(GPIOB,GPIO_Pin_0);

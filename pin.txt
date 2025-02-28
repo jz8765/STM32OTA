@@ -7,3 +7,9 @@ PA.4 ADC
 输出开关量的GPIO:
 PB.4 ： LED
 PB.0,PB.1,PB.2,PB.3,PB.4,PB.5,PB.6,PB.7,PB.8,PB.9,PB.12,PB.13,PB.14,PB.15
+
+
+输入开关量：
+PA.0 输入，无中断
+PA.1 输入，无中断
+PA.5 输入，无中断

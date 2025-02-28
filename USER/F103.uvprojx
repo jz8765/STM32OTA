@@ -573,6 +573,11 @@
               <FileType>5</FileType>
               <FilePath>.\实验说明.TXT</FilePath>
             </File>
+            <File>
+              <FileName>pin.txt</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\pin.txt</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>
