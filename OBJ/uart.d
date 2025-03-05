@@ -33,3 +33,4 @@
 ..\obj\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 ..\obj\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 ..\obj\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
+..\obj\uart.o: ..\SYSTEM\common\uart.h

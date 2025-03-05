@@ -2,6 +2,8 @@
 #define _UART_H_
 #include "sys.h"
 
+#define UART3_BUFF_LEN 1024
+
 uint8_t Uart3Recv_Clear(void);
 uint8_t Uart3_RecvFlag(void);
 void HAL_UART3_RxCpltCallback(void);
@@ -12,6 +14,7 @@ void USART3_Config_Init(void);
 void USART3_NVIC_Configuration(void);
 void usart3_init(void);
 int usart3_send(unsigned char* pBuff, int iLen);
+char* usart3_recv(int timeout, char* expStr);
 
 
 void HAL_UART1_RxCpltCallback(void);

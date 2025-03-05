@@ -17,12 +17,14 @@
 #include "adc.h"
 #include "gpio.h"
 #include "4G.h"
-
+#include "transport.h"
 extern uint16_t Uart3RxLen;
 extern uint8_t Uart3Rxbuf[512];
 
 extern uint16_t g_uart1_recv_len;
 extern uint16_t g_uart2_recv_len;
+
+extern int EC20_Conn1(char* ip, int port);
 
 //主函数，采用外部8M晶振，72M系统主频，可以在void SetSysClock(void)函数中选择主频率设置
 int main(void)
@@ -48,21 +50,21 @@ int main(void)
 	ADC_GPIO_Config_Init();
 	ADC_Config_Init();
 	 
-	 //GPIO初始化
+	//GPIO初始化
 	GPIO_Config_InitPB4();
 	GPIO_Config_InitPB();
 	
 	GPIO_Config_InitPAInput();
 	GPIO_Config_InitPAOutput();
+	printf("main start.\n");
 	
 	Init_4G();
-	
+	EC20_Conn1("mqtt-cn-em941r50s01.mqtt.aliyuncs.com", 1883);
+	delay_ms(1000);
+	MQTT_Connect("GID_Demo@@@client_user000002",600,0,"GID_Demo@@@client_user000002","123456",0,NULL,NULL);
 	while(1)
 	{
-		if(Uart3_RecvFlag()==1)//如果接收到串口数据
-		{
-			printf("recv cmd:%s\n",(char*)Uart3Rxbuf);
-		}
+		
 		
 		voltage = GetVoltage();
 		

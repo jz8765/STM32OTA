@@ -38,3 +38,4 @@
 ..\obj\main.o: ..\SYSTEM\common\adc.h
 ..\obj\main.o: ..\SYSTEM\common\gpio.h
 ..\obj\main.o: ..\SYSTEM\common\4G.h
+..\obj\main.o: ..\MQTT\transport.h

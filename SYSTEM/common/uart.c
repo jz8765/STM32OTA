@@ -3,13 +3,16 @@
 #include "string.h"
 #include "stdio.h"
 #include "stdarg.h"
+#include "uart.h"
 
-#define UART3_BUFF_LEN 512
 
 volatile uint8_t UartRxData;
 //uint8_t Uart3Txbuf[UART3_BUFF_LEN]={0};//发送缓冲
 uint8_t Uart3Rxbuf[UART3_BUFF_LEN],Uart3IntRxbuf[UART3_BUFF_LEN];//接收缓冲
 uint16_t Uart3RxIndex=0,Uart3RxFlag,Uart3RxLen=0,Uart3RxTimer,Uart3RxOKFlag,Uart3IntRxLen;
+uint16_t Uart3ParseBegin = 0;
+
+uint8_t printRecvByte = 0;
 
 //串口清除
 uint8_t Uart3Recv_Clear(void)
@@ -43,9 +46,12 @@ void HAL_UART3_RxCpltCallback(void)
 {
 		Uart3RxFlag=0x55;//接收标志置位
 		Uart3IntRxbuf[Uart3RxIndex]= USART_ReceiveData(USART3);//数据写入缓冲区
+		if (printRecvByte)
+			printf("recvByte:%02X rxIdx:%d\r\n",Uart3IntRxbuf[Uart3RxIndex],Uart3RxIndex);
 		Uart3RxIndex++;//记载数目加1
 		if(Uart3RxIndex>=UART3_BUFF_LEN)//缓冲区是512字节，如果存满，归零
 		{
+			//printf("Uart3RxIndex clear0.\r\n");
 			Uart3RxIndex=0;
 		}
 		  USART_ITConfig(USART3, USART_IT_RXNE, ENABLE);//接收中断打开
@@ -63,7 +69,7 @@ void UART3_RecvDealwith(void)
 		else
 		{
 			Uart3RxTimer++;
-			if(Uart3RxTimer>=80)//50ms,等待，没收到新数据，说明已经收完一帧
+			if(Uart3RxTimer>=80)//80ms,等待，没收到新数据，说明已经收完一帧
 			{
 				Uart3RxTimer=0;
 				Uart3RxFlag=0;
@@ -159,12 +165,30 @@ int usart3_send(unsigned char* pBuff, int iLen)
 	{
 		USART_ClearFlag(USART3, USART_FLAG_TC);
 		USART_SendData(USART3, pBuff[i]);
-		printf("send:%c\n",pBuff[i]);
+		//printf("send:%c\n",pBuff[i]);
 		while (RESET == USART_GetFlagStatus(USART3, USART_FLAG_TC));//发送完成判断
 	}
 	return i;
 }
 
+
+char* usart3_recv(int timeout, char* expStr)
+{
+	int i = 0;
+	int iLoopCnt = timeout/10;
+	for(i=0; i<iLoopCnt; i++)
+	{
+		delay_ms(10);
+		if(Uart3_RecvFlag()==1)//如果接收到串口数据
+		{
+			//printf("recv cmd:%s\n",(char*)Uart3Rxbuf);
+			if (strstr((char*)Uart3Rxbuf,expStr)){
+				return (char*)Uart3Rxbuf;
+			}
+		}
+	}
+	return NULL;
+}
 
 
 //以下是USART1相关的代码
@@ -190,11 +214,11 @@ void _sys_exit(int x)
 //重定向fputc函数  
 //printf的输出，指向fputc，由fputc输出到串口  
 //这里使用串口1(USART1)输出printf信息  
-int fputc(int ch, FILE *f)  
+int fputc(int ch, FILE *f)
 {        
     while((USART1->SR&0X40)==0);//循环发送,直到发送完毕   
     USART1->DR = (u8) ch; 
-    return ch;  
+    return ch;
 }  
 #endif
  
