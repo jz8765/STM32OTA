@@ -215,6 +215,7 @@ int MQTTSerialize_pingreq(unsigned char* buf, int buflen)
 	return MQTTSerialize_zero(buf, buflen, PINGREQ);
 }
 
+extern uint8_t Uart3Transparent;
 #include "4G.h"
 int EC20_Conn1(char* ip, int port)//1成功0失败
 {
@@ -235,6 +236,7 @@ int EC20_Conn1(char* ip, int port)//1成功0失败
 	{
 		printf("TCP Conncet Success\r\n");
 		CC_EC20_4G.MQTT_ConnectState = 1;
+		Uart3Transparent = 1;
 	}
 	else
 	{

@@ -7,17 +7,16 @@
 
 
 volatile uint8_t UartRxData;
-//uint8_t Uart3Txbuf[UART3_BUFF_LEN]={0};//发送缓冲
+uint8_t Uart3Txbuf[UART3_BUFF_LEN]={0};//发送缓冲
 uint8_t Uart3Rxbuf[UART3_BUFF_LEN],Uart3IntRxbuf[UART3_BUFF_LEN];//接收缓冲
 uint16_t Uart3RxIndex=0,Uart3RxFlag,Uart3RxLen=0,Uart3RxTimer,Uart3RxOKFlag,Uart3IntRxLen;
 uint16_t Uart3ParseBegin = 0;
-
-uint8_t printRecvByte = 0;
+uint8_t Uart3Transparent = 0;//串口3是否为透传模式
 
 //串口清除
 uint8_t Uart3Recv_Clear(void)
 {
-	//memset(Uart3Txbuf,0,sizeof(Uart3Txbuf));
+	memset(Uart3Txbuf,0,sizeof(Uart3Txbuf));
 	memset(Uart3Rxbuf,0,sizeof(Uart3Rxbuf));
 	memset(Uart3IntRxbuf,0,sizeof(Uart3IntRxbuf));
 	Uart3RxOKFlag=0;
@@ -46,8 +45,7 @@ void HAL_UART3_RxCpltCallback(void)
 {
 		Uart3RxFlag=0x55;//接收标志置位
 		Uart3IntRxbuf[Uart3RxIndex]= USART_ReceiveData(USART3);//数据写入缓冲区
-		if (printRecvByte)
-			printf("recvByte:%02X rxIdx:%d\r\n",Uart3IntRxbuf[Uart3RxIndex],Uart3RxIndex);
+			//printf("recvByte:%02X rxIdx:%d\r\n",Uart3IntRxbuf[Uart3RxIndex],Uart3RxIndex);
 		Uart3RxIndex++;//记载数目加1
 		if(Uart3RxIndex>=UART3_BUFF_LEN)//缓冲区是512字节，如果存满，归零
 		{
@@ -57,14 +55,14 @@ void HAL_UART3_RxCpltCallback(void)
 		  USART_ITConfig(USART3, USART_IT_RXNE, ENABLE);//接收中断打开
 }
 
-//1ms调用一次，用来判断是否收完一帧
+//1ms 调用一次，用来判断是否收完一帧
 void UART3_RecvDealwith(void)
 {
-	if(Uart3RxFlag==0x55)
+	if((Uart3RxFlag==0x55) && (0 == Uart3Transparent))//透传模式下，不需要这个机制
 	{
 		if(Uart3IntRxLen<Uart3RxIndex)//UartIntRxLen小于UartRxIndex，说明有收到新的数据，把接收长度增加
 		{
-			Uart3IntRxLen=Uart3RxIndex;
+			Uart3IntRxLen = Uart3RxIndex;
 		}
 		else
 		{
@@ -160,7 +158,7 @@ int usart3_send(unsigned char* pBuff, int iLen)
 		printf("error:%s:%d illegal len:%d\n",__func__,__LINE__,iLen);
 		return iLen;
 	}
-	Uart3Recv_Clear();//发送前清除一下接收缓存
+	
 	for(i=0; i<iLen; i++)
 	{
 		USART_ClearFlag(USART3, USART_FLAG_TC);

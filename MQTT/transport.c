@@ -54,7 +54,7 @@ int MQTT_GETData(unsigned char* dst, int len)
 {
 	
 	int datalen = getDataLen();
-	printf("USART3 PARSE BEGIN:%d\r\n",Uart3ParseBegin);
+	//printf("USART3 PARSE BEGIN:%d\r\n",Uart3ParseBegin);
 	if (datalen >= len){
 		if(Uart3ParseBegin+len < UART3_BUFF_LEN){
 			memcpy(dst, (void*)(Uart3IntRxbuf+Uart3ParseBegin), len);
@@ -144,7 +144,6 @@ int transport_close(int sock)
 	return rc;
 }
 
-extern uint8_t printRecvByte;
 
 #define BUFSIZE     300
 int MQTT_Connect(char* clientId, unsigned short keepAliveInterval, unsigned char cleansession, char* username, char* password, char willflag, char* willTopic, char* willMsg)
@@ -173,18 +172,16 @@ int MQTT_Connect(char* clientId, unsigned short keepAliveInterval, unsigned char
 	}
 					
 	ret = MQTTSerialize_connect(buff, BUFSIZE, &data);
-	printRecvByte = 1;
 	//
 	ret = transport_sendPacketBuffer(buff, ret);
 	
-	/*while(Uart3RxIndex <4){				//连接的返回信息固定为4个字节，todo:要实现超时，不能死等
+	while(Uart3RxIndex <4){				//连接的返回信息固定为4个字节，todo:要实现超时，不能死等
 		//printf("RxLen:%d\r\n",Uart3RxIndex);
-		delay_ms(500);
-	}*/
+		delay_ms(100);
+	}
 	
 	if (MQTTPacket_read(buff, BUFSIZE, transport_getdata) == CONNACK){
 		unsigned char sessionPresent, connack_rc;
-
 		if (MQTTDeserialize_connack(&sessionPresent, &connack_rc, buff, BUFSIZE) != 1 || connack_rc != 0)
 		{
 			printf("Unable to connect.\r\n");

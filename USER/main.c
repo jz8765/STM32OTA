@@ -18,21 +18,27 @@
 #include "gpio.h"
 #include "4G.h"
 #include "transport.h"
+#include "MQTTPacket.h"
 extern uint16_t Uart3RxLen;
-extern uint8_t Uart3Rxbuf[512];
+extern uint8_t Uart3Rxbuf[UART3_BUFF_LEN];
+extern uint8_t Uart3Txbuf[UART3_BUFF_LEN];
 
 extern uint16_t g_uart1_recv_len;
 extern uint16_t g_uart2_recv_len;
 
 extern int EC20_Conn1(char* ip, int port);
-
+extern int MQTTSerialize_publish(unsigned char* buf, int buflen, unsigned char dup, int qos, unsigned char retained, unsigned short packetid,
+		MQTTString topicName, unsigned char* payload, int payloadlen);
 //主函数，采用外部8M晶振，72M系统主频，可以在void SetSysClock(void)函数中选择主频率设置
 int main(void)
  {	
 	int i;
+	int j;
 	uint8_t bTmp = 0;
 	uint16_t voltage = 0;
-	char temp[24];
+	MQTTString topicString = MQTTString_initializer;
+	
+	char temp[64];
 	delay_init();	    	//延时函数初始化,通过Systick中断实现1ms延时功能  
 	//三个串口初始化
 	usart3_init();
@@ -58,10 +64,20 @@ int main(void)
 	GPIO_Config_InitPAOutput();
 	printf("main start.\n");
 	
+	
+	sprintf(temp,"demo/testMq4Iot");
+	topicString.cstring = temp;
 	Init_4G();
 	EC20_Conn1("mqtt-cn-em941r50s01.mqtt.aliyuncs.com", 1883);
-	delay_ms(1000);
+	delay_ms(100);
 	MQTT_Connect("GID_Demo@@@client_user000002",600,0,"GID_Demo@@@client_user000002","123456",0,NULL,NULL);
+	
+	i = MQTTSerialize_publish(Uart3Txbuf, UART3_BUFF_LEN, 0, 0, 0, 0, topicString, (unsigned char*)"this is a test string.", 22);
+	
+	transport_sendPacketBuffer(Uart3Txbuf,i);
+	delay_ms(500);
+
+
 	while(1)
 	{
 		

@@ -39,3 +39,11 @@
 ..\obj\main.o: ..\SYSTEM\common\gpio.h
 ..\obj\main.o: ..\SYSTEM\common\4G.h
 ..\obj\main.o: ..\MQTT\transport.h
+..\obj\main.o: ..\MQTT\MQTTPacket.h
+..\obj\main.o: ..\MQTT\MQTTConnect.h
+..\obj\main.o: ..\MQTT\MQTTPacket.h
+..\obj\main.o: ..\MQTT\MQTTPublish.h
+..\obj\main.o: ..\MQTT\MQTTSubscribe.h
+..\obj\main.o: ..\MQTT\MQTTUnsubscribe.h
+..\obj\main.o: ..\MQTT\MQTTFormat.h
+..\obj\main.o: ..\MQTT\StackTrace.h

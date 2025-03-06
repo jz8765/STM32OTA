@@ -180,6 +180,7 @@ void writeInt(unsigned char** pptr, int anInt)
 void writeCString(unsigned char** pptr, const char* string)
 {
 	int len = strlen(string);
+	printf("%s:%d string:%s, len:%d\r\n",__func__,__LINE__,string,len);
 	writeInt(pptr, len);
 	memcpy(*pptr, string, len);
 	*pptr += len;

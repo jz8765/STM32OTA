@@ -11,7 +11,7 @@ char* SendATCmd(char* cmdBuff, int timeout, char* expStr)
 	if(cmdBuff)
 	{
 		printf("send cmd:%s",cmdBuff);
-		
+		Uart3Recv_Clear();//发送前清除一下接收缓存
 		usart3_send((unsigned char*)cmdBuff, strlen(cmdBuff));
 		recv = usart3_recv(timeout, expStr);
 	}
