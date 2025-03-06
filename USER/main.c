@@ -22,20 +22,23 @@
 extern uint16_t Uart3RxLen;
 extern uint8_t Uart3Rxbuf[UART3_BUFF_LEN];
 extern uint8_t Uart3Txbuf[UART3_BUFF_LEN];
-
+extern EC20_4G CC_EC20_4G;
 extern uint16_t g_uart1_recv_len;
 extern uint16_t g_uart2_recv_len;
 
 extern int EC20_Conn1(char* ip, int port);
+extern int MQTT_Ping(void);
 extern int MQTTSerialize_publish(unsigned char* buf, int buflen, unsigned char dup, int qos, unsigned char retained, unsigned short packetid,
 		MQTTString topicName, unsigned char* payload, int payloadlen);
 //主函数，采用外部8M晶振，72M系统主频，可以在void SetSysClock(void)函数中选择主频率设置
 int main(void)
  {	
 	int i;
-	int j;
+	int iRet = 0;
+	int iSendCnt = 0;
 	uint8_t bTmp = 0;
 	uint16_t voltage = 0;
+	unsigned char mqttRecv[512] = {0};
 	MQTTString topicString = MQTTString_initializer;
 	
 	char temp[64];
@@ -44,6 +47,8 @@ int main(void)
 	usart3_init();
 	uart1_init(9600);
 	uart2_init(9600);
+	 
+	
 	 
 	//EEPROM初始化
 	IIC_GPIO_Config_Init();
@@ -62,28 +67,50 @@ int main(void)
 	
 	GPIO_Config_InitPAInput();
 	GPIO_Config_InitPAOutput();
-	printf("main start.\n");
+	printf("main start.\r\n");
 	
 	
 	sprintf(temp,"demo/testMq4Iot");
 	topicString.cstring = temp;
-	Init_4G();
-	EC20_Conn1("mqtt-cn-em941r50s01.mqtt.aliyuncs.com", 1883);
-	delay_ms(100);
-	MQTT_Connect("GID_Demo@@@client_user000002",600,0,"GID_Demo@@@client_user000002","123456",0,NULL,NULL);
 	
-	i = MQTTSerialize_publish(Uart3Txbuf, UART3_BUFF_LEN, 0, 0, 0, 0, topicString, (unsigned char*)"this is a test string.", 22);
 	
-	transport_sendPacketBuffer(Uart3Txbuf,i);
-	delay_ms(500);
-
-
 	while(1)
 	{
-		
-		
+		retry:
+		if (0 == CC_EC20_4G.MQTT_ConnectState)
+		{
+			iRet = Init_4G();
+			printf("Init_4G:%d\r\n",iRet);
+			if (iRet < 9)
+			{
+				printf("init error, retry.\r\n");
+				goto retry;
+			}
+			EC20_Conn1("mqtt-cn-em941r50s01.mqtt.aliyuncs.com", 1883);
+			MQTT_Connect("GID_Demo@@@client_user000002",600,0,"GID_Demo@@@client_user000002","123456",0,NULL,NULL);
+		}
+		else
+		{
+			if (iSendCnt%10 == 0)
+				printf("sendCnt:%d\r\n",iSendCnt);
+			if (iSendCnt%60 == 0)
+			{
+				MQTT_Ping();
+				printf("MQTT Ping......\r\n");
+			}
+			if (iSendCnt++ >= 550)
+			{
+				i = MQTTSerialize_publish(Uart3Txbuf, UART3_BUFF_LEN, 0, 0, 0, 0, topicString, (unsigned char*)"this is a test string.", 22);
+				transport_sendPacketBuffer(Uart3Txbuf,i);
+				iSendCnt=0;
+			}
+			iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
+			if (iRet >= 0)
+				printf("MQTTPacket result:%d\r\n",iRet);
+		}
+		/*
+		//GPIO和串口的测试用代码
 		voltage = GetVoltage();
-		
 		//printf("hello %d,%d,ee:%d,vol:%d,pa1:%d, pa0:%d, pa5:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage,ReadPA1(),ReadPA0(),ReadPA5());
 		if (voltage > 100)
 		{
@@ -135,7 +162,7 @@ int main(void)
 		{
 			USART_SendData(USART2,temp[i]);
 			while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
-		}
+		}*/
 		delay_ms(500);//等待100ms
 	}
  }

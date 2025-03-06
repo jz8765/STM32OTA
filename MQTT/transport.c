@@ -50,6 +50,15 @@ int MQTT_Disconnect(void)
 	return ret;
 }
 
+int MQTT_Ping(void)
+{
+	tk_uint8 buff[8];
+	int ret;
+	ret = MQTTSerialize_pingreq(buff,8);
+	ret = transport_sendPacketBuffer(buff, ret);
+	return ret;
+}
+
 int MQTT_GETData(unsigned char* dst, int len)
 {
 	

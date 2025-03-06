@@ -240,7 +240,7 @@ int EC20_Conn1(char* ip, int port)//1³É¹¦0Ê§°Ü
 	}
 	else
 	{
-		printf("TCP Conncet Failure\n");
+		printf("TCP Conncet Failure\r\n");
 		CC_EC20_4G.MQTT_ConnectState = 0;
 		return 0;
 	}

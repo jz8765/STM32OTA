@@ -299,22 +299,20 @@ int MQTTPacket_read(unsigned char* buf, int buflen, int (*getfn)(unsigned char*,
 	int rem_len = 0;
 	
 
-	/* 1. read the header byte.  This has the packet type in it */
+	// 1. read the header byte.  This has the packet type in it 
 	if ((*getfn)(buf, 1) != 1){
 		//printf("exit pos1\r\n");
 		goto exit;
 	}
 
 	len = 1;
-	/* 2. read the remaining length.  This is variable in itself */
+	// 2. read the remaining length.  This is variable in itself 
 	MQTTPacket_decode(getfn, &rem_len);
-	printf("rem_len:%d\r\n",rem_len);
-	len += MQTTPacket_encode(buf + 1, rem_len); /* put the original remaining length back into the buffer */
+	len += MQTTPacket_encode(buf + 1, rem_len); // put the original remaining length back into the buffer
 	//printf("len:%d\r\n",len);
 	
-	/* 3. read the rest of the buffer using a callback to supply the rest of the data */
+	// 3. read the rest of the buffer using a callback to supply the rest of the data 
 	if((rem_len + len) > buflen){
-		//printf("exit pos2\r\n");
 		goto exit;
 	}
 	if(rem_len > 0){
@@ -326,16 +324,9 @@ int MQTTPacket_read(unsigned char* buf, int buflen, int (*getfn)(unsigned char*,
 			}
 			printf("Waiting for a complete payload pack.\r\n");
 			delay_ms(1000);
-			//vTaskDelay(1000);
+			
 		}
-		//InitRecvBuf();
 	}
-	
-	/*int tmp = (*getfn)(buf + len, rem_len);
-	if (rem_len && (tmp != rem_len)){
-		printf("exit pos3 tmp:%d\r\n",tmp);
-		goto exit;
-	}*/
 	
 	header.byte = buf[0];
 	rc = header.bits.type;

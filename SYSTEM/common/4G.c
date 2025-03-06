@@ -103,7 +103,7 @@ uint16_t Init_4G(void)
 	recv = SendATCmd(cmdBuff,3000,"+COPS: 0,0");
 	if (NULL != recv)
 	{
-		initState = 4;
+		initState = 6;
 	}
 	else
 	{
@@ -115,7 +115,7 @@ uint16_t Init_4G(void)
 	recv = SendATCmd(cmdBuff,3000,"+CCID: ");
 	if (NULL != recv)
 	{
-		initState = 4;
+		initState = 7;
 	}
 	else
 	{
@@ -128,7 +128,7 @@ uint16_t Init_4G(void)
 	recv = SendATCmd(cmdBuff,3000,"OK");
 	if (NULL != recv)
 	{
-		initState = 5;
+		initState = 8;
 	}
 	else
 	{
@@ -140,7 +140,7 @@ uint16_t Init_4G(void)
 	recv = SendATCmd(cmdBuff,3000, "OK");
 	if (NULL != recv)
 	{
-		initState = 6;
+		initState = 9;
 	}
 	else
 	{
