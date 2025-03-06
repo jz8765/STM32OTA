@@ -38,6 +38,7 @@ int main(void)
 	int iSendCnt = 0;
 	uint8_t bTmp = 0;
 	uint16_t voltage = 0;
+	int errCnt = 0;
 	unsigned char mqttRecv[512] = {0};
 	MQTTString topicString = MQTTString_initializer;
 	
@@ -97,6 +98,12 @@ int main(void)
 			{
 				MQTT_Ping();
 				printf("MQTT Ping......\r\n");
+				if (errCnt++ >= 5)
+				{
+					printf("Error:Mqtt disconnect....\r\n");
+					//todo:硬复位4G模块
+					CC_EC20_4G.MQTT_ConnectState = 0;
+				}
 			}
 			if (iSendCnt++ >= 550)
 			{
@@ -106,7 +113,11 @@ int main(void)
 			}
 			iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
 			if (iRet >= 0)
+			{
 				printf("MQTTPacket result:%d\r\n",iRet);
+				if (iRet == 13)
+					errCnt = 0;
+			}
 		}
 		/*
 		//GPIO和串口的测试用代码
