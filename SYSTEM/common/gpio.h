@@ -10,5 +10,6 @@ extern uint8_t ReadPA0(void);
 extern uint8_t ReadPA5(void);
 
 extern void GPIO_Config_InitPAOutput(void);
+extern void GPIO_Config_InitPCOutput(void);
 #endif
 

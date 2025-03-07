@@ -70,6 +70,7 @@ int main(void)
 	
 	GPIO_Config_InitPAInput();
 	GPIO_Config_InitPAOutput();
+	GPIO_Config_InitPCOutput();
 	printf("main start.\r\n");
 	
 	
@@ -127,6 +128,7 @@ int main(void)
 		//GPIO和串口的测试用代码
 		voltage = GetVoltage();
 		//printf("hello %d,%d,ee:%d,vol:%d,pa1:%d, pa0:%d, pa5:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage,ReadPA1(),ReadPA0(),ReadPA5());
+		printf("GPIO TESTING...\r\n");
 		if (voltage > 100)
 		{
 			GPIO_SetBits(GPIOB,GPIO_Pin_0);
@@ -147,6 +149,11 @@ int main(void)
 			GPIO_SetBits(GPIOA,GPIO_Pin_8);
 			GPIO_SetBits(GPIOA,GPIO_Pin_11);
 			GPIO_SetBits(GPIOA,GPIO_Pin_12);
+			
+			GPIO_SetBits(GPIOC,GPIO_Pin_0);
+			GPIO_SetBits(GPIOC,GPIO_Pin_1);
+			GPIO_SetBits(GPIOC,GPIO_Pin_2);
+			GPIO_SetBits(GPIOC,GPIO_Pin_3);
 		}
 		else
 		{
@@ -168,16 +175,23 @@ int main(void)
 			GPIO_ResetBits(GPIOA,GPIO_Pin_8);
 			GPIO_ResetBits(GPIOA,GPIO_Pin_11);
 			GPIO_ResetBits(GPIOA,GPIO_Pin_12);
+			
+			GPIO_ResetBits(GPIOC,GPIO_Pin_0);
+			GPIO_ResetBits(GPIOC,GPIO_Pin_1);
+			GPIO_ResetBits(GPIOC,GPIO_Pin_2);
+			GPIO_ResetBits(GPIOC,GPIO_Pin_3);
+			
 		}
 		
 			
 		memset(temp,0,sizeof(temp));
-		sprintf(temp,"uart2 recvlen:%d\n",g_uart2_recv_len);
+		sprintf(temp,"uart2 recvlen:%d\r\n",g_uart2_recv_len);
 		for(i=0; i< strlen(temp); i++)
 		{
 			USART_SendData(USART2,temp[i]);
 			while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
-		}*/
+		}
+		*/
 		delay_ms(500);//等待100ms
 	}
  }
