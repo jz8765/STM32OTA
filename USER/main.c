@@ -26,6 +26,7 @@ extern EC20_4G CC_EC20_4G;
 extern uint16_t g_uart1_recv_len;
 extern uint16_t g_uart2_recv_len;
 
+extern unsigned long g_Uptime;
 extern int EC20_Conn1(char* ip, int port);
 extern int MQTT_Ping(void);
 extern int MQTTSerialize_publish(unsigned char* buf, int buflen, unsigned char dup, int qos, unsigned char retained, unsigned short packetid,
@@ -35,11 +36,12 @@ int main(void)
  {	
 	int i;
 	int iRet = 0;
-	int iSendCnt = 0;
 	uint8_t bTmp = 0;
 	uint16_t voltage = 0;
 	int errCnt = 0;
+	unsigned long lastPing,lastReport;
 	unsigned char mqttRecv[512] = {0};
+	int sendInterval = 300;
 	MQTTString topicString = MQTTString_initializer;
 	
 	char temp[64];
@@ -92,12 +94,14 @@ int main(void)
 		}
 		else
 		{
-			if (iSendCnt%10 == 0)
-				printf("sendCnt:%d\r\n",iSendCnt);
-			if (iSendCnt%60 == 0)
+			//if (g_Uptime%10 == 0)
+			//	printf("Uptime:%ld\r\n",g_Uptime);
+			
+			if ((g_Uptime%65 == 0) && (g_Uptime != lastPing))
 			{
 				MQTT_Ping();
 				printf("MQTT Ping......\r\n");
+				lastPing = g_Uptime;
 				if (errCnt++ >= 5)
 				{
 					printf("Error:Mqtt disconnect....\r\n");
@@ -105,11 +109,11 @@ int main(void)
 					CC_EC20_4G.MQTT_ConnectState = 0;
 				}
 			}
-			if (iSendCnt++ >= 550)
+			if ((0 == g_Uptime%sendInterval) && (g_Uptime != lastReport))
 			{
 				i = MQTTSerialize_publish(Uart3Txbuf, UART3_BUFF_LEN, 0, 0, 0, 0, topicString, (unsigned char*)"this is a test string.", 22);
 				transport_sendPacketBuffer(Uart3Txbuf,i);
-				iSendCnt=0;
+				lastReport = g_Uptime;
 			}
 			iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
 			if (iRet >= 0)
