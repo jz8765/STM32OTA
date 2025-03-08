@@ -80,7 +80,7 @@ int main(void)
 	
 	while(1)
 	{
-		retry:
+		/*retry:
 		if (0 == CC_EC20_4G.MQTT_ConnectState)
 		{
 			iRet = Init_4G();
@@ -123,11 +123,12 @@ int main(void)
 				if (iRet == 13)
 					errCnt = 0;
 			}
-		}
-		/*
+		}*/
+		
+		
 		//GPIO和串口的测试用代码
 		voltage = GetVoltage();
-		//printf("hello %d,%d,ee:%d,vol:%d,pa1:%d, pa0:%d, pa5:%d\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage,ReadPA1(),ReadPA0(),ReadPA5());
+		printf("hello %d,%d,ee:%d,vol:%d,pa1:%d, pa0:%d, pa5:%d, PC3:%d\r\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage,ReadPA1(),ReadPA0(),ReadPA5(),ReadPC3());
 		printf("GPIO TESTING...\r\n");
 		if (voltage > 100)
 		{
@@ -191,7 +192,7 @@ int main(void)
 			USART_SendData(USART2,temp[i]);
 			while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
 		}
-		*/
+		
 		delay_ms(500);//等待100ms
 	}
  }

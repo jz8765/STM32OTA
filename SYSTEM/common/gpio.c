@@ -75,8 +75,24 @@ void GPIO_Config_InitPCOutput(void)
 {
 	GPIO_InitTypeDef GPIO_InitStructure;
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOC, ENABLE);	  //使能PC端口时钟使能
-	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0|GPIO_Pin_1|GPIO_Pin_2|GPIO_Pin_3;				 				//PC输出端口配置
+	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0|GPIO_Pin_1|GPIO_Pin_2;				 				//PC输出端口配置
   GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP; 						//上拉输入，按键按下是低电平，所以需要一个上拉稳定I/O读取
   GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;				//IO口速度为50MHz
   GPIO_Init(GPIOC, &GPIO_InitStructure);					 					//根据设定参数初始化GPIOA1
+}
+
+//配置PC的输入引脚
+void GPIO_Config_InitPCInput(void)
+{
+	GPIO_InitTypeDef GPIO_InitStructure;
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOC, ENABLE);	  //使能PC端口时钟使能
+	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_3;				 				//PC输出端口配置
+  GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU; 						//上拉输入，按键按下是低电平，所以需要一个上拉稳定I/O读取
+  GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;				//IO口速度为50MHz
+  GPIO_Init(GPIOC, &GPIO_InitStructure);					 					//根据设定参数初始化GPIOA1
+}
+
+uint8_t ReadPC3(void)
+{
+	return GPIO_ReadInputDataBit(GPIOC,GPIO_Pin_3);
 }
