@@ -19,12 +19,14 @@
 #include "4G.h"
 #include "transport.h"
 #include "MQTTPacket.h"
+#include "lora.h"
 extern uint16_t Uart3RxLen;
 extern uint8_t Uart3Rxbuf[UART3_BUFF_LEN];
 extern uint8_t Uart3Txbuf[UART3_BUFF_LEN];
 extern EC20_4G CC_EC20_4G;
 extern uint16_t g_uart1_recv_len;
 extern uint16_t g_uart2_recv_len;
+extern uint8_t g_uart2_buff[128];
 
 extern unsigned long g_Uptime;
 extern int EC20_Conn1(char* ip, int port);
@@ -129,7 +131,7 @@ int main(void)
 		//GPIO和串口的测试用代码
 		voltage = GetVoltage();
 		printf("hello %d,%d,ee:%d,vol:%d,pa1:%d, pa0:%d, pa5:%d, PC3:%d\r\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage,ReadPA1(),ReadPA0(),ReadPA5(),ReadPC3());
-		printf("GPIO TESTING...\r\n");
+		printf("GPIO TESTING....%s\r\n",g_uart2_buff);
 		if (voltage > 100)
 		{
 			GPIO_SetBits(GPIOB,GPIO_Pin_0);
@@ -184,14 +186,20 @@ int main(void)
 			
 		}
 		
-			
-		memset(temp,0,sizeof(temp));
-		sprintf(temp,"uart2 recvlen:%d\r\n",g_uart2_recv_len);
-		for(i=0; i< strlen(temp); i++)
+		if (ReadPC3() == 1)
 		{
-			USART_SendData(USART2,temp[i]);
-			while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
+			//SendCmdToLora("AT");
+			
+			/*printf("Send data to LORA\r\n");
+			memset(temp,0,sizeof(temp));
+			sprintf(temp,"uart2 recvlen:%d\r\n",g_uart2_recv_len);
+			for(i=0; i< strlen(temp); i++)
+			{
+				USART_SendData(USART2,temp[i]);
+				while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
+			}*/
 		}
+		
 		
 		delay_ms(500);//等待100ms
 	}

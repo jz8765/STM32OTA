@@ -463,6 +463,16 @@
               <FileType>5</FileType>
               <FilePath>..\SYSTEM\common\4G.h</FilePath>
             </File>
+            <File>
+              <FileName>lora.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\SYSTEM\common\lora.c</FilePath>
+            </File>
+            <File>
+              <FileName>lora.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\SYSTEM\common\lora.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

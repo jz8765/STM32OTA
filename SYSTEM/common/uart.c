@@ -276,17 +276,18 @@ void uart1_init(u32 bound){
 
 //以下是uart2相关代码
 uint16_t g_uart2_recv_len = 0;
+uint8_t g_uart2_buff[128] = {0};
 
 //串口2在1字节接收完成回调函数，中断服务程序USART2_IRQHandler
 void HAL_UART2_RxCpltCallback(void)
 {
-		g_uart2_recv_len ++;
-	//buff = USART_ReceiveData(USART2);//数据写入缓冲区
-		if(g_uart2_recv_len>=512)//缓冲区是512字节，如果存满，归零
-		{
-			g_uart2_recv_len=0;
-		}
-		USART_ITConfig(USART2, USART_IT_RXNE, ENABLE);//接收中断打开
+	g_uart2_buff[g_uart2_recv_len] = USART_ReceiveData(USART2);
+	g_uart2_recv_len ++;
+	if (g_uart2_recv_len >= sizeof(g_uart2_buff))//写满缓冲区之后归0
+	{
+		g_uart2_recv_len = 0;
+	}
+	USART_ITConfig(USART2, USART_IT_RXNE, ENABLE);//接收中断打开
 }
 
 void uart2_init(u32 baud){
