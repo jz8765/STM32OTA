@@ -20,6 +20,8 @@
 #include "transport.h"
 #include "MQTTPacket.h"
 #include "lora.h"
+#include "wdt.h"
+
 extern uint16_t Uart3RxLen;
 extern uint8_t Uart3Rxbuf[UART3_BUFF_LEN];
 extern uint8_t Uart3Txbuf[UART3_BUFF_LEN];
@@ -74,6 +76,8 @@ int main(void)
 	GPIO_Config_InitPAOutput();
 	GPIO_Config_InitPCOutput();
 	printf("main start.\r\n");
+	WDT_Init();
+	printf("WDT Init complete.\r\n");
 	
 	
 	sprintf(temp,"demo/testMq4Iot");
@@ -82,6 +86,7 @@ int main(void)
 	
 	while(1)
 	{
+		FeedDog();
 		/*retry:
 		if (0 == CC_EC20_4G.MQTT_ConnectState)
 		{
@@ -185,7 +190,7 @@ int main(void)
 			GPIO_ResetBits(GPIOC,GPIO_Pin_3);
 			
 		}
-		
+		FeedDog();
 		if (ReadPC3() == 1)
 		{
 			//SendCmdToLora("AT");
@@ -201,7 +206,7 @@ int main(void)
 		}
 		
 		
-		delay_ms(500);//µÈ´ý100ms
+		delay_ms(100);//µÈ´ý100ms
 	}
  }
 

@@ -48,3 +48,4 @@
 ..\obj\main.o: ..\MQTT\MQTTFormat.h
 ..\obj\main.o: ..\MQTT\StackTrace.h
 ..\obj\main.o: ..\SYSTEM\common\lora.h
+..\obj\main.o: ..\SYSTEM\common\wdt.h

@@ -473,6 +473,16 @@
               <FileType>5</FileType>
               <FilePath>..\SYSTEM\common\lora.h</FilePath>
             </File>
+            <File>
+              <FileName>wdt.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\SYSTEM\common\wdt.c</FilePath>
+            </File>
+            <File>
+              <FileName>wdt.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\SYSTEM\common\wdt.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
