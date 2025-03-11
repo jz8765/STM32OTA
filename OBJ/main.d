@@ -49,3 +49,4 @@
 ..\obj\main.o: ..\MQTT\StackTrace.h
 ..\obj\main.o: ..\SYSTEM\common\lora.h
 ..\obj\main.o: ..\SYSTEM\common\wdt.h
+..\obj\main.o: ..\SYSTEM\common\ds18b20.h

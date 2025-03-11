@@ -21,6 +21,7 @@
 #include "MQTTPacket.h"
 #include "lora.h"
 #include "wdt.h"
+#include "ds18b20.h"
 
 extern uint16_t Uart3RxLen;
 extern uint8_t Uart3Rxbuf[UART3_BUFF_LEN];
@@ -104,7 +105,10 @@ int main(void)
 		{
 			//if (g_Uptime%10 == 0)
 			//	printf("Uptime:%ld\r\n",g_Uptime);
-			
+			if (g_Uptime%10 == 0)
+			{
+				TemperatuerResult();
+			}
 			if ((g_Uptime%65 == 0) && (g_Uptime != lastPing))
 			{
 				MQTT_Ping();
@@ -128,7 +132,11 @@ int main(void)
 			{
 				printf("MQTTPacket result:%d\r\n",iRet);
 				if (iRet == 13)
+				{
 					errCnt = 0;
+					
+				}
+				
 			}
 		}
 		
