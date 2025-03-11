@@ -1,5 +1,5 @@
 #include "delay.h"
-
+#include "wdt.h"
 
 
 
@@ -19,9 +19,18 @@ static __IO uint32_t TimingDelay;//时间计数值
 //1ms延时
 void delay_ms(__IO uint32_t  nTime)
 {	 		  	  
+	uint8_t cnt = 0;
   TimingDelay = nTime;
-
-  while(TimingDelay != 0);
+	
+	
+  while(TimingDelay != 0)
+	{
+		if (cnt++ >= 80)
+		{
+			FeedDog();
+			cnt = 0;
+		}
+	}
  	    
 } 
 

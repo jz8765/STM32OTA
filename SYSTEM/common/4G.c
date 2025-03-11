@@ -39,6 +39,11 @@ uint16_t Init_4G(void)
 	char* recv = NULL;
 	Uart3ParseBegin = 0;
 	
+	GPIO_ResetBits(GPIOC,GPIO_Pin_0);//PC.0控制4G模块是否供电
+	delay_ms(300);
+	GPIO_SetBits(GPIOC,GPIO_Pin_0);
+	delay_ms(5000);
+	
 	sprintf(cmdBuff, "AT\r\n");
 	recv = SendATCmd(cmdBuff,3000,"OK");
 	if (NULL != recv)
@@ -49,7 +54,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(500);
+	delay_ms(400);
 	
 	sprintf(cmdBuff, "AT+CPIN?\r\n");
 	recv = SendATCmd(cmdBuff,3000,"+CPIN: READY");
@@ -61,7 +66,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(500);
+	delay_ms(400);
 	
 	sprintf(cmdBuff, "AT+CREG?\r\n");
 	recv = SendATCmd(cmdBuff,3000,"+CREG: 0,1");
@@ -73,7 +78,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(500);
+	delay_ms(400);
 	
 	sprintf(cmdBuff, "AT+QICSGP=1,1,\"CMNET\",\"\",\"\",1\r\n");
 	recv = SendATCmd(cmdBuff,3000, "OK");
@@ -85,7 +90,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(500);
+	delay_ms(400);
 	
 	sprintf(cmdBuff, "AT+QICLOSE=0\r\n");
 	recv = SendATCmd(cmdBuff,3000,"OK");
@@ -97,7 +102,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(500);
+	delay_ms(400);
 	
 	sprintf(cmdBuff, "AT+COPS?\r\n");
 	recv = SendATCmd(cmdBuff,3000,"+COPS: 0,0");
@@ -109,7 +114,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(500);
+	delay_ms(400);
 	
 	sprintf(cmdBuff, "AT+CCID\r\n");
 	recv = SendATCmd(cmdBuff,3000,"+CCID: ");
@@ -121,7 +126,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(500);
+	delay_ms(400);
 	
 	
 	sprintf(cmdBuff, "AT+QICLOSE=0\r\n");
@@ -134,7 +139,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(500);
+	delay_ms(400);
 	
 	sprintf(cmdBuff, "AT+QIACT?\r\n");
 	recv = SendATCmd(cmdBuff,3000, "OK");
@@ -146,7 +151,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(500);
+	delay_ms(400);
 	printf("initState:%d\r\n",initState);
 
 	return initState;

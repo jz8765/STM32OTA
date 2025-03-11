@@ -87,7 +87,7 @@ int main(void)
 	while(1)
 	{
 		FeedDog();
-		/*retry:
+		retry:
 		if (0 == CC_EC20_4G.MQTT_ConnectState)
 		{
 			iRet = Init_4G();
@@ -130,10 +130,11 @@ int main(void)
 				if (iRet == 13)
 					errCnt = 0;
 			}
-		}*/
+		}
 		
 		
 		//GPIO和串口的测试用代码
+		/*
 		voltage = GetVoltage();
 		printf("hello %d,%d,ee:%d,vol:%d,pa1:%d, pa0:%d, pa5:%d, PC3:%d\r\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage,ReadPA1(),ReadPA0(),ReadPA5(),ReadPC3());
 		printf("GPIO TESTING....%s\r\n",g_uart2_buff);
@@ -158,7 +159,7 @@ int main(void)
 			GPIO_SetBits(GPIOA,GPIO_Pin_11);
 			GPIO_SetBits(GPIOA,GPIO_Pin_12);
 			
-			GPIO_SetBits(GPIOC,GPIO_Pin_0);
+			
 			GPIO_SetBits(GPIOC,GPIO_Pin_1);
 			GPIO_SetBits(GPIOC,GPIO_Pin_2);
 			GPIO_SetBits(GPIOC,GPIO_Pin_3);
@@ -184,7 +185,7 @@ int main(void)
 			GPIO_ResetBits(GPIOA,GPIO_Pin_11);
 			GPIO_ResetBits(GPIOA,GPIO_Pin_12);
 			
-			GPIO_ResetBits(GPIOC,GPIO_Pin_0);
+			
 			GPIO_ResetBits(GPIOC,GPIO_Pin_1);
 			GPIO_ResetBits(GPIOC,GPIO_Pin_2);
 			GPIO_ResetBits(GPIOC,GPIO_Pin_3);
@@ -195,16 +196,16 @@ int main(void)
 		{
 			//SendCmdToLora("AT");
 			
-			/*printf("Send data to LORA\r\n");
-			memset(temp,0,sizeof(temp));
-			sprintf(temp,"uart2 recvlen:%d\r\n",g_uart2_recv_len);
-			for(i=0; i< strlen(temp); i++)
-			{
-				USART_SendData(USART2,temp[i]);
-				while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
-			}*/
+			//printf("Send data to LORA\r\n");
+			//memset(temp,0,sizeof(temp));
+			//sprintf(temp,"uart2 recvlen:%d\r\n",g_uart2_recv_len);
+			//for(i=0; i< strlen(temp); i++)
+			//{
+			//	USART_SendData(USART2,temp[i]);
+			//	while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
+			//}
 		}
-		
+		*/
 		
 		delay_ms(100);//等待100ms
 	}
