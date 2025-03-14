@@ -4,4 +4,5 @@
 extern void ADC_Config_Init(void);
 extern void ADC_GPIO_Config_Init(void);
 extern uint16_t GetVoltage(void);
+extern float GetLiquidDepth(void);
 #endif

@@ -42,7 +42,8 @@ int main(void)
 	int i;
 	int iRet = 0;
 	uint8_t bTmp = 0;
-	uint16_t voltage = 0;
+	float sensorVal = 0;
+	int voltage = 0;
 	int errCnt = 0;
 	unsigned long lastPing,lastReport;
 	unsigned char mqttRecv[512] = {0};
@@ -89,6 +90,11 @@ int main(void)
 	{
 		FeedDog();
 		retry:
+		/*
+		sensorVal = GetLiquidDepth();
+		
+		printf("depth:%f\r\n",sensorVal);
+		
 		if (0 == CC_EC20_4G.MQTT_ConnectState)
 		{
 			iRet = Init_4G();
@@ -123,8 +129,7 @@ int main(void)
 			}
 			if ((0 == g_Uptime%sendInterval) && (g_Uptime != lastReport))
 			{
-				i = MQTTSerialize_publish(Uart3Txbuf, UART3_BUFF_LEN, 0, 0, 0, 0, topicString, (unsigned char*)"this is a test string.", 22);
-				transport_sendPacketBuffer(Uart3Txbuf,i);
+				PublishLiquidInfo(0.1,(char*)"demo/testMq4Iot");
 				lastReport = g_Uptime;
 			}
 			iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
@@ -139,10 +144,10 @@ int main(void)
 				
 			}
 		}
-		
+		*/
 		
 		//GPIO和串口的测试用代码
-		/*
+		
 		voltage = GetVoltage();
 		printf("hello %d,%d,ee:%d,vol:%d,pa1:%d, pa0:%d, pa5:%d, PC3:%d\r\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage,ReadPA1(),ReadPA0(),ReadPA5(),ReadPC3());
 		printf("GPIO TESTING....%s\r\n",g_uart2_buff);
@@ -169,8 +174,8 @@ int main(void)
 			
 			
 			GPIO_SetBits(GPIOC,GPIO_Pin_1);
-			GPIO_SetBits(GPIOC,GPIO_Pin_2);
 			GPIO_SetBits(GPIOC,GPIO_Pin_3);
+			GPIO_SetBits(GPIOC,GPIO_Pin_13);
 		}
 		else
 		{
@@ -195,8 +200,8 @@ int main(void)
 			
 			
 			GPIO_ResetBits(GPIOC,GPIO_Pin_1);
-			GPIO_ResetBits(GPIOC,GPIO_Pin_2);
 			GPIO_ResetBits(GPIOC,GPIO_Pin_3);
+			GPIO_ResetBits(GPIOC,GPIO_Pin_13);
 			
 		}
 		FeedDog();
@@ -204,16 +209,16 @@ int main(void)
 		{
 			//SendCmdToLora("AT");
 			
-			//printf("Send data to LORA\r\n");
-			//memset(temp,0,sizeof(temp));
-			//sprintf(temp,"uart2 recvlen:%d\r\n",g_uart2_recv_len);
-			//for(i=0; i< strlen(temp); i++)
-			//{
-			//	USART_SendData(USART2,temp[i]);
-			//	while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
-			//}
+			printf("Send data to LORA\r\n");
+			memset(temp,0,sizeof(temp));
+			sprintf(temp,"uart2 recvlen:%d\r\n",g_uart2_recv_len);
+			for(i=0; i< strlen(temp); i++)
+			{
+				USART_SendData(USART2,temp[i]);
+				while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
+			}
 		}
-		*/
+		
 		
 		delay_ms(100);//等待100ms
 	}

@@ -34,3 +34,11 @@
 ..\obj\4g.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 ..\obj\4g.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 ..\obj\4g.o: ..\SYSTEM\delay\delay.h
+..\obj\4g.o: ..\MQTT\MQTTPacket.h
+..\obj\4g.o: ..\MQTT\MQTTConnect.h
+..\obj\4g.o: ..\MQTT\MQTTPacket.h
+..\obj\4g.o: ..\MQTT\MQTTPublish.h
+..\obj\4g.o: ..\MQTT\MQTTSubscribe.h
+..\obj\4g.o: ..\MQTT\MQTTUnsubscribe.h
+..\obj\4g.o: ..\MQTT\MQTTFormat.h
+..\obj\4g.o: ..\MQTT\StackTrace.h

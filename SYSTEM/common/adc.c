@@ -1,9 +1,18 @@
 #include "sys.h"
 #include "delay.h"
+#include <string.h>
+#include <stdio.h>
+
+#define ADBUFFLEN 10
+
+uint8_t g_buffIdx = 0;
+uint16_t g_adbuffer[ADBUFFLEN];
 
 //ADC配置，ADC1通道4
 void ADC_Config_Init(void)
 {
+	
+	
 	ADC_InitTypeDef  ADC_InitStructure;
   ADC_InitStructure.ADC_Mode = ADC_Mode_Independent;
   ADC_InitStructure.ADC_ScanConvMode = DISABLE;
@@ -12,7 +21,8 @@ void ADC_Config_Init(void)
   ADC_InitStructure.ADC_DataAlign = ADC_DataAlign_Right;
   ADC_InitStructure.ADC_NbrOfChannel = 1;
   ADC_Init(ADC1, &ADC_InitStructure);
-
+	
+	memset(g_adbuffer,0,sizeof(g_adbuffer));
   /* ADC1 regular channel4 configuration */ 
   ADC_RegularChannelConfig(ADC1, ADC_Channel_4, 1, ADC_SampleTime_13Cycles5);
 
@@ -56,3 +66,21 @@ uint16_t GetVoltage(void)
 	Vol_Value=ADCData*3300/4095;//ADC采集值转换成电压值，单位mV
 	return Vol_Value;
 }
+
+float GetLiquidDepth(void)
+{
+	int i=0;
+	uint16_t sum = 0;
+	float depth = 0;
+	g_adbuffer[g_buffIdx] = GetVoltage();
+	printf("ADValue:%d\r\n",g_adbuffer[g_buffIdx]);
+	g_buffIdx++;
+	g_buffIdx %= ADBUFFLEN;
+	for(i=0; i<ADBUFFLEN; i++)
+	{
+		sum += g_adbuffer[i];
+	}
+	depth = (float)sum*1.5/ADBUFFLEN;
+	return depth;
+}
+

@@ -4,6 +4,10 @@
 #include <stdio.h>
 #include <string.h>
 #include <delay.h>
+#include "MQTTPacket.h"
+
+extern int transport_sendPacketBuffer(/*int sock, */unsigned char* buf, int buflen);
+extern uint8_t Uart3Txbuf[UART3_BUFF_LEN];//发送缓冲
 
 char* SendATCmd(char* cmdBuff, int timeout, char* expStr)
 {
@@ -155,4 +159,24 @@ uint16_t Init_4G(void)
 	printf("initState:%d\r\n",initState);
 
 	return initState;
+}
+
+//向某个 topic发送消息
+int PublishMsg(char* topic, char* msg)
+{
+	int iLen = 0;
+	MQTTString topicString = MQTTString_initializer;
+	topicString.cstring = topic;
+	iLen = MQTTSerialize_publish(Uart3Txbuf, UART3_BUFF_LEN, 0, 0, 0, 0, topicString, (unsigned char*)msg, strlen(msg));
+	transport_sendPacketBuffer(Uart3Txbuf,iLen);
+	return 0;
+}
+
+
+int PublishLiquidInfo(float val, char* topic)
+{
+	char msgBuf[256] = {0};
+	//TODO:读取设备ID
+	snprintf(msgBuf,sizeof(msgBuf),"{\"ID\":\"GID_Demo@@@client_user000022\",\"upload_time\":\"5\",\"wake_time\":\"5\",\"version\":\"1.0\",\"params\":{\"Liquid\":{\"value\":%f},\"BAT\":{\"value\":100},\"RSSI\":{\"value\":31}}}",val);
+	PublishMsg(topic,msgBuf);
 }
