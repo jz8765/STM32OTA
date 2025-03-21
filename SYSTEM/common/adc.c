@@ -80,7 +80,7 @@ float GetLiquidDepth(void)
 	{
 		sum += g_adbuffer[i];
 	}
-	depth = (float)sum*1.5/ADBUFFLEN;
+	depth = (float)sum*1.5/ADBUFFLEN*0.6;
 	return depth;
 }
 

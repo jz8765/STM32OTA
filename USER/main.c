@@ -90,11 +90,10 @@ int main(void)
 	{
 		FeedDog();
 		retry:
-		/*
 		sensorVal = GetLiquidDepth();
+		printf("depth1:%f\r\n",sensorVal);
 		
-		printf("depth:%f\r\n",sensorVal);
-		
+		/*
 		if (0 == CC_EC20_4G.MQTT_ConnectState)
 		{
 			iRet = Init_4G();
@@ -144,10 +143,10 @@ int main(void)
 				
 			}
 		}
+		
 		*/
-		
 		//GPIO和串口的测试用代码
-		
+		/*
 		voltage = GetVoltage();
 		printf("hello %d,%d,ee:%d,vol:%d,pa1:%d, pa0:%d, pa5:%d, PC3:%d\r\n",g_uart1_recv_len, g_uart2_recv_len,bTmp,voltage,ReadPA1(),ReadPA0(),ReadPA5(),ReadPC3());
 		printf("GPIO TESTING....%s\r\n",g_uart2_buff);
@@ -218,7 +217,7 @@ int main(void)
 				while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
 			}
 		}
-		
+		*/
 		
 		delay_ms(100);//等待100ms
 	}
