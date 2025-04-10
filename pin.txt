@@ -6,21 +6,26 @@ PA.4 ADC
 
 输出开关量的GPIO:
 PB.4 ： LED
-PB.0,PB.1,PB.2,PB.3,PB.4,PB.5,PB.6,PB.7,PB.8,PB.9,PB.12,PB.13,PB.14,PB.15
-PA.6,PA.7,PA.8,PA.11,PA.12
+PB.0,PB.1,PB.2,PB.3,PB.5,PB.6,PB.7,PB.8,PB.9,PB.12,PB.13,PB.14,PB.15
+PA.7,PA.8,PA.11,PA.12
 
-PC.1 （控制继电器）
+PC.1 （控制继电器） 
 
 PC.0 （控制4G模块开关）
 
 PC.2（控制LORA模块KEY引脚，悬空，不连接）
+PC.13 控制LORA供电
 
 PB12 液晶屏驱动芯片CS
 PB13 液晶屏驱动芯片WR
 PB14 液晶屏驱动芯片DATA
 
+PB.4 控制LED
+
+
 输入开关量：
 PA.0 输入，无中断(读取18B20数据）
 PA.1 输入，无中断
 PA.5 输入，无中断
+PA.6 输入，无中断
 PC.3 输入，无中断(读取LORA模块工作状态）
