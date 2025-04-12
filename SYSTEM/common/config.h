@@ -5,6 +5,20 @@
 #define SEC_INFO_LEN 16
 
 typedef struct{
+	char cDeviceId[16]; //设备ID
+	int iReportInterval; //数据上报时间,单位：分钟
+	unsigned char iIsMaster; //是否为主设备（有4G+LORA的设备才能成为主设备）
+	unsigned char Reserved[256];//保留字节，后续扩展用
+}DevInfo;
+
+typedef struct{
+	int iRange; //量程，单位：cm
+	int iUpThreshold; //报警上限，单位:cm，超过这个限制，报警
+	int iDownThreshold; //报警下限，单位：cm，低于这个限制，报警
+	unsigned char Reserved[256];//保留字节，后续扩展用
+}LiquidAlarmInfo; 
+
+typedef struct{
 	int iChn;	//信道号
 	int iBitRate;//波特率
 	int GroupId[SEC_INFO_LEN]; //LORA组ID
@@ -50,5 +64,30 @@ int WriteLORAChn(LoraCfg *pLoraCfg);
 int ReadLORAChn(LoraCfg *pLoraCfg);
 
 
+
+/*
+写设备基本信息
+返回值：0成功，<0失败
+*/
+int WriteDevInfo(DevInfo *pDevInfo);
+
+
+/*
+读设备基本信息
+返回值：0成功，<0失败
+*/
+int ReadDevInfo(DevInfo *pDevInfo);
+
+/*
+写液位报警配置
+返回值：0成功，<0失败
+*/
+int WriteLiquidAlarmInfo(LiquidAlarmInfo *pInfo);
+
+/*
+读液位报警配置
+返回值：0成功，<0失败
+*/
+int ReadLiquidAlarmInfo(LiquidAlarmInfo *pInfo);
 
 #endif
