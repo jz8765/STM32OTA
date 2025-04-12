@@ -8,6 +8,7 @@ typedef struct{
 	int iChn;	//信道号
 	int iBitRate;//波特率
 	int GroupId[SEC_INFO_LEN]; //LORA组ID
+	unsigned char Reserved[256];//保留字节，后续扩展用
 }LoraCfg;
 
 typedef struct{
@@ -15,6 +16,7 @@ typedef struct{
 	int iPort;//服务器端口号
 	char* UserName[SEC_INFO_LEN];//用户名
 	char* PassWord[SEC_INFO_LEN];//密码
+	unsigned char Reserved[256];//保留字节，后续扩展用
 }
 MQTTCfg;
 
