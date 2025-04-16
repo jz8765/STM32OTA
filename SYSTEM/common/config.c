@@ -49,7 +49,6 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 		{			
 				buffer[i+1] = pMqttCfgbuf->ServerAddr[i];		
 		}
-//		printf("len = %d  写服务器地址数据 =  %s\r\n",buffer[0],&buffer[1]);
 		AT24C08_WriteByte(addr, strlen(pMqttCfgbuf->ServerAddr)+1,buffer);		
 
 //存储服务器端口号
