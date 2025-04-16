@@ -24,10 +24,36 @@ void SendCmdToLora(char* cmd)
 		}
 		delay_ms(1000);
 		printf("Recv:%s\r\n",(char*)g_uart2_buff);
-		GPIO_SetBits(GPIOC,GPIO_Pin_2);
+//		GPIO_SetBits(GPIOC,GPIO_Pin_2);
 	}
 	else
 	{
 		printf("%s:%d\n",__func__,__LINE__);
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
