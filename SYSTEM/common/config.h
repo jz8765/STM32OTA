@@ -4,6 +4,18 @@
 #define ADDR_LEN 64
 #define SEC_INFO_LEN 16
 
+
+//24C08 存储参数地址
+/*
+存储项目依次为：设备信息；液位报警信息；Lora模块信息；MQTT配置信息
+*/
+#define DevInfo24C08addr            0                                                  //设备信息在24C08存储的起始地址
+#define LiquidAlarmInfo24C08addr   (DevInfo24C08addr+sizeof(DevInfo))                   //液位报警信息在24C08存储的起始地址
+#define LoraCfg24C08addr           (LiquidAlarmInfo24C08addr+sizeof(LiquidAlarmInfo))   //Lora模块信息在24C08存储的起始地址
+#define MQTTCfg24C08addr           (LoraCfg24C08addr+sizeof(LoraCfg))                   //MQTTCfg信息在24C08存储的起始地址
+
+
+
 typedef struct{
 	char cDeviceId[16]; //设备ID
 	int iReportInterval; //数据上报时间,单位：分钟
@@ -18,18 +30,25 @@ typedef struct{
 	unsigned char Reserved[256];//保留字节，后续扩展用
 }LiquidAlarmInfo; 
 
+//HC-15 Lora模块参数
 typedef struct{
-	int iChn;	//信道号
-	int iBitRate;//波特率
-	int GroupId[SEC_INFO_LEN]; //LORA组ID
-	unsigned char Reserved[256];//保留字节，后续扩展用
+	int iChn;	        						//Lora模块信道号，信道号1-40
+	int iBitRate;     						//Lora模块串口波特率
+  int PARITYBIT;								//Lora模块串口校验位，0：无校验 （默认值）1：奇校验2：偶校验
+	int STOPBIT;									//Lora模块串口停止位，1：1个停止位，2：1.5个停止位，3：2个停止位
+	int Speed;										//Lora模块无线速率，速率范围1-8，1是最低速率，通信速率最慢，接收灵敏最高，通信距离最远。默认值3。
+	char Version[100];						//返回Lora模块官网网址和固件版本号
+	int Power;										//Lora模块的无线发射功率，范围-6~22dBm 默认值22dBm。22dBm发射功率最大，通信距离最远，-6dBm发射功率最小
+	int Flag;      								//0 表示恢复为出厂默认值，非零为用户设置参数
+	int GroupId[SEC_INFO_LEN]; 		//LORA组ID
+	unsigned char Reserved[256];	//保留字节，后续扩展用
 }LoraCfg;
 
 typedef struct{
-	char* ServerAddr[ADDR_LEN];//服务器地址，可以是IP，也可以是域名
+	char ServerAddr[ADDR_LEN];//服务器地址，可以是IP，也可以是域名
 	int iPort;//服务器端口号
-	char* UserName[SEC_INFO_LEN];//用户名
-	char* PassWord[SEC_INFO_LEN];//密码
+	char UserName[SEC_INFO_LEN];//用户名
+	char PassWord[SEC_INFO_LEN];//密码
 	unsigned char Reserved[256];//保留字节，后续扩展用
 }
 MQTTCfg;
