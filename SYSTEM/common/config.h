@@ -45,10 +45,10 @@ typedef struct{
 }LoraCfg;
 
 typedef struct{
-	char* ServerAddr[ADDR_LEN];//服务器地址，可以是IP，也可以是域名
+	char ServerAddr[ADDR_LEN];//服务器地址，可以是IP，也可以是域名
 	int iPort;//服务器端口号
-	char* UserName[SEC_INFO_LEN];//用户名
-	char* PassWord[SEC_INFO_LEN];//密码
+	char UserName[SEC_INFO_LEN];//用户名
+	char PassWord[SEC_INFO_LEN];//密码
 	unsigned char Reserved[256];//保留字节，后续扩展用
 }
 MQTTCfg;
