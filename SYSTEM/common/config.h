@@ -4,6 +4,18 @@
 #define ADDR_LEN 64
 #define SEC_INFO_LEN 16
 
+
+//24C08 存储参数地址
+/*
+存储项目依次为：设备信息；液位报警信息；Lora模块信息；MQTT配置信息
+*/
+#define DevInfo24C08addr            0                                                  //设备信息在24C08存储的起始地址
+#define LiquidAlarmInfo24C08addr   (DevInfo24C08addr+sizeof(DevInfo))                   //液位报警信息在24C08存储的起始地址
+#define LoraCfg24C08addr           (LiquidAlarmInfo24C08addr+sizeof(LiquidAlarmInfo))   //Lora模块信息在24C08存储的起始地址
+#define MQTTCfg24C08addr           (LoraCfg24C08addr+sizeof(LoraCfg))                   //MQTTCfg信息在24C08存储的起始地址
+
+
+
 typedef struct{
 	char cDeviceId[16]; //设备ID
 	int iReportInterval; //数据上报时间,单位：分钟
