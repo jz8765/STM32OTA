@@ -30,11 +30,18 @@ typedef struct{
 	unsigned char Reserved[256];//保留字节，后续扩展用
 }LiquidAlarmInfo; 
 
+//HC-15 Lora模块参数
 typedef struct{
-	int iChn;	//信道号
-	int iBitRate;//波特率
-	int GroupId[SEC_INFO_LEN]; //LORA组ID
-	unsigned char Reserved[256];//保留字节，后续扩展用
+	int iChn;	        						//Lora模块信道号，信道号1-40
+	int iBitRate;     						//Lora模块串口波特率
+  int PARITYBIT;								//Lora模块串口校验位，0：无校验 （默认值）1：奇校验2：偶校验
+	int STOPBIT;									//Lora模块串口停止位，1：1个停止位，2：1.5个停止位，3：2个停止位
+	int Speed;										//Lora模块无线速率，速率范围1-8，1是最低速率，通信速率最慢，接收灵敏最高，通信距离最远。默认值3。
+	char Version[100];						//返回Lora模块官网网址和固件版本号
+	int Power;										//Lora模块的无线发射功率，范围-6~22dBm 默认值22dBm。22dBm发射功率最大，通信距离最远，-6dBm发射功率最小
+	int Flag;      								//0 表示恢复为出厂默认值，非零为用户设置参数
+	int GroupId[SEC_INFO_LEN]; 		//LORA组ID
+	unsigned char Reserved[256];	//保留字节，后续扩展用
 }LoraCfg;
 
 typedef struct{
