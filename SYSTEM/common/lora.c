@@ -258,6 +258,51 @@ int ReadLORASpeed(LoraCfg *pLoraCfg)
 
 
 
+/*
+读LORA模块版本
+更新版本参数到形参变量
+返回值：0成功，<0失败
+*/
+int ReadLORAVersion(LoraCfg *pLoraCfg)
+{
+	
+		LoraCfg *pLoraCfgbuf = pLoraCfg;
+		uint16_t i = 2;
+		char buf[120] = {0};
+		char setcmdbuff[120] = {0};
+		char responsebuff[120] = {0};
+		int len= 0;
+		
+		
+		if(pLoraCfgbuf == NULL)
+		{
+				return -1;
+		}
+
+		while(i)
+			{
+				SendCmdToLora("AT");//查询模块是否进入了AT模式
+				if(strstr((char*)g_uart2_buff,"OK"))
+				{
+					break;		
+				}
+				i--;
+			}
+			if(i == 0 && (strstr((char*)g_uart2_buff,"OK") == NULL))
+			{
+//				printf("Recv,未进入AT模式:%i %s  \r\n",i,(char*)g_uart2_buff);
+				return -1;
+			}
+			
+			sprintf(setcmdbuff, "AT+V");	
+			strcpy(pLoraCfgbuf->Version,SendCmdToLora(setcmdbuff));	
+//			printf("pLoraCfgbuf->Version = %s\r\n",pLoraCfgbuf->Version);
+			
+			GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式
+	
+			return 0;
+
+}
 
 
 
