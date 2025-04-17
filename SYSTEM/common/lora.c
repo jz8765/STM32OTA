@@ -5,6 +5,8 @@
 #include <string.h>
 #include "delay.h"
 #include "config.h"
+#include <stdlib.h>
+
 
 extern uint16_t g_uart2_recv_len;
 extern uint8_t g_uart2_buff[128];
@@ -199,7 +201,60 @@ int SetLORASpeed(LoraCfg *pLoraCfg)
 }
 
 
+/*
+读LORA无线速率
+速率范围1-8
+返回值：0成功，<0失败
+*/
+int ReadLORASpeed(LoraCfg *pLoraCfg)
+{
+	
+		LoraCfg *pLoraCfgbuf = pLoraCfg;
+		uint16_t i = 2;
+		char buf[120] = {0};
+		char setcmdbuff[120] = {0};
+		char responsebuff[120] = {0};
+		int len= 0;
+		
+		
+		if(pLoraCfgbuf == NULL)
+		{
+				return -1;
+		}
 
+		while(i)
+			{
+				SendCmdToLora("AT");//查询模块是否进入了AT模式
+				if(strstr((char*)g_uart2_buff,"OK"))
+				{
+					break;		
+				}
+				i--;
+			}
+			if(i == 0 && (strstr((char*)g_uart2_buff,"OK") == NULL))
+			{
+//				printf("Recv,未进入AT模式:%i %s  \r\n",i,(char*)g_uart2_buff);
+				return -1;
+			}
+			
+			sprintf(setcmdbuff, "AT+S?");	
+			strcpy(responsebuff,SendCmdToLora(setcmdbuff));	
+			
+			if(strstr(responsebuff,"OK+S:"))
+			{
+				pLoraCfgbuf->Speed = atoi(&responsebuff[strlen("OK+S:")]);
+				if(pLoraCfgbuf->Speed > 8 || pLoraCfgbuf->Speed < 1)
+				{
+//					printf("读取速率不正确\r\n");
+					return -1;	
+				}
+			
+			}
+			GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式
+
+			return 0;
+
+}
 
 
 
