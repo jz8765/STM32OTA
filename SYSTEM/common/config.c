@@ -329,7 +329,116 @@ int ReadDevInfo(DevInfo *pDevInfo)
 
 
 
+/*
+写液位报警配置
+返回值：0成功，<0失败
+*/
+int WriteLiquidAlarmInfo(LiquidAlarmInfo *pInfo)
+{
+			int i = 0;
+			int tmp = 0;
+			u8 buffer[256] = {0};
+			int addr = 0;
+	
+			LiquidAlarmInfo *pInfobuf = pInfo;
+	
+			if(pInfobuf == NULL)
+			{
+					return -1;
+			}
+			 addr =LiquidAlarmInfo24C08addr; 
+// 写量程数据
+			for(i = 0; i<sizeof(pInfobuf->iRange); i++)
+			{
+				tmp = pInfobuf->iRange;
+				buffer[i] = ((tmp & (0xFF000000 >> 8*i)) >> (24-8*i));				
+			}
+			AT24C08_WriteByte(addr,sizeof(pInfobuf->iRange),buffer);
 
+//写报警上限数据
+			for(i = 0; i<sizeof(pInfobuf->iUpThreshold); i++)
+			{
+				tmp = pInfobuf->iUpThreshold;
+				buffer[i] = ((tmp & (0xFF000000 >> 8*i)) >> (24-8*i));
+			}
+			AT24C08_WriteByte(addr+sizeof(pInfobuf->iRange),sizeof(pInfobuf->iUpThreshold),buffer);
+
+//写报警下限数据
+			for(i = 0; i<sizeof(pInfobuf->iDownThreshold); i++)
+			{
+				tmp = pInfobuf->iDownThreshold;
+				buffer[i] = ((tmp & (0xFF000000 >> 8*i)) >> (24-8*i));
+			}
+			AT24C08_WriteByte(addr+sizeof(pInfobuf->iRange)+sizeof(pInfobuf->iUpThreshold),sizeof(pInfobuf->iDownThreshold),buffer);
+			
+			return 0;
+			
+}
+ 
+ /*
+读液位报警配置
+返回值：0成功，<0失败
+*/
+int ReadLiquidAlarmInfo(LiquidAlarmInfo *pInfo)
+{
+		int i = 0;
+		int tmp = 0;
+		u8 buffer[256] = {0};
+		int addr = 0;
+	
+	
+		LiquidAlarmInfo *pInfobuf = pInfo;
+	
+	
+		addr = LiquidAlarmInfo24C08addr;
+//读取量程数据
+		for(i = 0; i<sizeof(pInfobuf->iRange); i++)//	先读取高8位，读取顺序是从高到低
+		{
+				AT24C08_ReadByte(addr+i,sizeof(pInfobuf->iRange),&buffer[i]);
+			  tmp |= buffer[i] << (24-8*i);
+			
+		}		
+		if((tmp & 0X80000000) == 0X80000000)
+		{
+			pInfobuf->iRange = -tmp;
+		
+		}
+		pInfobuf->iRange = tmp;
+
+//读取上限
+		tmp = 0;
+		for(i = 0; i<sizeof(pInfobuf->iUpThreshold); i++)//	先读取高8位，读取顺序是从高到低
+		{
+				AT24C08_ReadByte(addr+sizeof(pInfobuf->iRange)+i,sizeof(pInfobuf->iUpThreshold),&buffer[i]);
+//				printf("读取量程11111 = %i\r\n",buffer[i]);
+			  tmp |= buffer[i] << (24-8*i);
+			
+		}		
+		if((tmp & 0X80000000) == 0X80000000)
+		{
+			pInfobuf->iUpThreshold = -tmp;
+		
+		}
+		pInfobuf->iUpThreshold = tmp;
+
+//读取下限
+		tmp = 0;
+		for(i = 0; i<sizeof(pInfobuf->iDownThreshold); i++)//	先读取高8位，读取顺序是从高到低
+		{
+				AT24C08_ReadByte(addr+sizeof(pInfobuf->iRange)+sizeof(pInfobuf->iUpThreshold)+i,sizeof(pInfobuf->iDownThreshold),&buffer[i]);
+			  tmp |= buffer[i] << (24-8*i);	
+		}		
+		if((tmp & 0X80000000) == 0X80000000)
+		{
+			pInfobuf->iDownThreshold = -tmp;
+		
+		}
+		pInfobuf->iDownThreshold = tmp;
+
+		return 0;
+}
+
+ 
 
 
 
