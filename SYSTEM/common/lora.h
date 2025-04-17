@@ -8,7 +8,7 @@ int SendDataToLora(char *SendData);
 char* ReceDataFromLora(void);
 int DefaultLoraDevice(LoraCfg *pLoraCfg);
 int SetLORASpeed(LoraCfg *pLoraCfg);
-int ReadLORAVersion(LoraCfg *pLoraCfg);
+int ReadLORAVersion(char*pVersion);
 int SetLORAPower(LoraCfg *pLoraCfg);
 int ReadLORAPower(LoraCfg *pLoraCfg);
 

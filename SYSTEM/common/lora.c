@@ -263,18 +263,16 @@ int ReadLORASpeed(LoraCfg *pLoraCfg)
 更新版本参数到形参变量
 返回值：0成功，<0失败
 */
-int ReadLORAVersion(LoraCfg *pLoraCfg)
+int ReadLORAVersion(char*pVersion)
 {
 	
-		LoraCfg *pLoraCfgbuf = pLoraCfg;
 		uint16_t i = 2;
 		char buf[120] = {0};
 		char setcmdbuff[120] = {0};
 		char responsebuff[120] = {0};
-		int len= 0;
 		
 		
-		if(pLoraCfgbuf == NULL)
+		if(pVersion == NULL)
 		{
 				return -1;
 		}
@@ -295,7 +293,7 @@ int ReadLORAVersion(LoraCfg *pLoraCfg)
 			}
 			
 			sprintf(setcmdbuff, "AT+V");	
-			strcpy(pLoraCfgbuf->Version,SendCmdToLora(setcmdbuff));	
+			strcpy(pVersion,SendCmdToLora(setcmdbuff));	
 //			printf("pLoraCfgbuf->Version = %s\r\n",pLoraCfgbuf->Version);
 			
 			GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式
@@ -363,9 +361,7 @@ int SetLORAPower(LoraCfg *pLoraCfg)
 				//待添加更新设备信息到EEPROM。
 				return 0;
 			
-			}
-			
-			
+			}		
 }
 
 
@@ -381,10 +377,9 @@ int ReadLORAPower(LoraCfg *pLoraCfg)
 	
 		LoraCfg *pLoraCfgbuf = pLoraCfg;
 		uint16_t i = 2;
-		char buf[120] = {0};
 		char setcmdbuff[120] = {0};
 		char responsebuff[120] = {0};
-		int len= 0;
+
 		
 		
 		if(pLoraCfgbuf == NULL)

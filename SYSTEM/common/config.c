@@ -26,6 +26,7 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 			int tmp = 0;
 			u8 buffer[64] = {0};
 			int addr = 0;
+			u8 j = 0;
 
 	
 			MQTTCfg *pMqttCfgbuf = pMqttCfg;
@@ -40,16 +41,15 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 
 //存储服务器地址
 		if(strlen(pMqttCfgbuf->ServerAddr) > ADDR_LEN-1)
-		{
-			
+		{	
 			return -1;
 		}
-		buffer[0] = strlen(pMqttCfgbuf->ServerAddr);//记录存入字符串的长度
-		for(i = 0;i < strlen(pMqttCfgbuf->ServerAddr);i++)
+		buffer[0]= j = strlen(pMqttCfgbuf->ServerAddr);//记录存入字符串的长度
+		for(i = 0;i < j;i++)
 		{			
-				buffer[i+1] = pMqttCfgbuf->ServerAddr[i];		
+				buffer[i+1] = pMqttCfgbuf->ServerAddr[i] +'0';	
 		}
-		AT24C08_WriteByte(addr, strlen(pMqttCfgbuf->ServerAddr)+1,buffer);		
+	  AT24C08_WriteByte(addr, strlen(pMqttCfgbuf->ServerAddr)+1,buffer);		
 
 //存储服务器端口号
 			memset(buffer,0,sizeof(buffer));
@@ -71,10 +71,10 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 			{
 					return -1;
 			}
-			buffer[0] = strlen(pMqttCfgbuf->UserName);//记录存入用户名的长度
-			for(i = 0;i < strlen(pMqttCfgbuf->UserName);i++)
+			buffer[0] = j = strlen(pMqttCfgbuf->UserName);//记录存入用户名的长度
+			for(i = 0;i < j;i++)
 			{
-					buffer[i+1] = pMqttCfgbuf->UserName[i];
+					buffer[i+1] = pMqttCfgbuf->UserName[i] + '0';
 			}
 		AT24C08_WriteByte(addr+sizeof(pMqttCfgbuf->ServerAddr)+sizeof(pMqttCfgbuf->iPort), strlen(pMqttCfgbuf->UserName)+1,buffer);		
 
@@ -85,10 +85,10 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 		{
 					return -1;
 		}
-		buffer[0] = strlen(pMqttCfgbuf->PassWord);//记录存入用户名的长度
-		for(i = 0;i < strlen(pMqttCfgbuf->PassWord);i++)
+		buffer[0] = j = strlen(pMqttCfgbuf->PassWord);//记录存入用户名的长度
+		for(i = 0;i < j;i++)
 		{
-				buffer[i+1] = pMqttCfgbuf->PassWord[i];				
+				buffer[i+1] = pMqttCfgbuf->PassWord[i] + '0';				
 		}	
 		AT24C08_WriteByte(addr+sizeof(pMqttCfgbuf->ServerAddr)+sizeof(pMqttCfgbuf->iPort)+sizeof(pMqttCfgbuf->UserName), strlen(pMqttCfgbuf->PassWord)+1,buffer);		
 
@@ -113,7 +113,9 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 	  int tmp =0;
 		u8 Serverbuf[ADDR_LEN] = {0};
 	  u8 buffer[256] = {0};
-	
+		char Server[ADDR_LEN] = {0};
+
+	  
 	
 		MQTTCfg* pMqttCfgbuf = pMqttCfg;
 	
@@ -124,16 +126,16 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 			tmp = buffer[0];	
 			if(tmp <= sizeof(pMqttCfgbuf->ServerAddr))
 			{
-				for(j = 0; j< tmp;j++)
+					AT24C08_ReadByte(addr+1,tmp,Serverbuf);	
+				for(i = 0; i<tmp;i++)
 				{
-					AT24C08_ReadByte(addr+1+j,sizeof(pMqttCfgbuf->ServerAddr),&Serverbuf[j]);		
+						Server[i] = Serverbuf[i]-'0';			
 				}
-			   Serverbuf[j] = '\0';
+				
+				
 			}
-			memset(pMqttCfgbuf->ServerAddr,0,sizeof(pMqttCfgbuf->ServerAddr));
-			strcpy(pMqttCfgbuf->ServerAddr,(char*)Serverbuf);
-
-//			printf("读取服务器地址：IP = %s\r\n",pMqttCfgbuf->ServerAddr);	
+			strcpy(pMqttCfgbuf->ServerAddr,Server);
+//			printf("读取服务器地址：IP = %s i =%d \r\n",Server,i);	
 		
 //读取服务器端口号
 			tmp = 0;
@@ -145,36 +147,36 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 			pMqttCfgbuf->iPort = tmp;
 //			printf("读取服务器端口号= %d \r\n",tmp); 	
 //读取用户名
+			memset(Serverbuf,0,sizeof(Serverbuf));
+			memset(Server,0,sizeof(Server));
 			AT24C08_ReadByte(addr+sizeof(pMqttCfgbuf->ServerAddr)+sizeof(pMqttCfgbuf->iPort),sizeof(pMqttCfgbuf->UserName),&buffer[0]);
 			tmp = buffer[0];
 			if(tmp <= sizeof(pMqttCfgbuf->UserName))
-			{
-					for(j =0; j<tmp; j++)
+			{		
+					AT24C08_ReadByte(addr+sizeof(pMqttCfgbuf->ServerAddr)+sizeof(pMqttCfgbuf->iPort)+1,tmp,Serverbuf);
+					for(i =0; i<tmp; i++)
 					{
-						AT24C08_ReadByte(addr+sizeof(pMqttCfgbuf->ServerAddr)+sizeof(pMqttCfgbuf->iPort)+1+j,sizeof(pMqttCfgbuf->UserName),&Serverbuf[j]);
+						Server[i] = Serverbuf[i]-'0';	
 					}
-					 Serverbuf[j] = '\0';
-			
 			}
-			memset(pMqttCfgbuf->UserName,0,sizeof(pMqttCfgbuf->UserName));
-			strcpy(pMqttCfgbuf->UserName,(char*)Serverbuf);
+			strcpy(pMqttCfgbuf->UserName,Server);
 //			printf("读取用户名 = %s  \r\n",pMqttCfgbuf->UserName);	
 
 
-//读取密码		
+//读取密码	
+			memset(Serverbuf,0,sizeof(Serverbuf));	
+      memset(Server,0,sizeof(Server));			
 			AT24C08_ReadByte(addr+sizeof(pMqttCfgbuf->ServerAddr)+sizeof(pMqttCfgbuf->iPort)+sizeof(pMqttCfgbuf->UserName),sizeof(pMqttCfgbuf->PassWord),&buffer[0]);
 			tmp = buffer[0];
 			if(tmp <= sizeof(pMqttCfgbuf->PassWord))
 			{
-					for(j = 0; j < tmp; j++)
+				  AT24C08_ReadByte(addr+sizeof(pMqttCfgbuf->ServerAddr)+sizeof(pMqttCfgbuf->iPort)+sizeof(pMqttCfgbuf->UserName)+1+j,tmp,Serverbuf);
+					for(i = 0; i < tmp; i++)
 					{
-						AT24C08_ReadByte(addr+sizeof(pMqttCfgbuf->ServerAddr)+sizeof(pMqttCfgbuf->iPort)+sizeof(pMqttCfgbuf->UserName)+1+j,sizeof(pMqttCfgbuf->PassWord),&Serverbuf[j]);
-					
+						Server[i] = Serverbuf[i]-'0';
 					}
-					Serverbuf[j] = '\0';
 			}
-			memset(pMqttCfgbuf->PassWord,0,sizeof(pMqttCfgbuf->PassWord));
-			strcpy(pMqttCfgbuf->PassWord,(char*)Serverbuf);
+			strcpy(pMqttCfgbuf->PassWord,Server);
 //			printf("读取密码 = %s\r\n",pMqttCfgbuf->PassWord);			
 		
 		
@@ -199,10 +201,7 @@ int WriteDevInfo(DevInfo *pDevInfo)
 		int addr = 0;
 	  int tmp = 0;
 		u8 buffer[256] = {0};
-		u8 cDeviceIdbuf[16] = {0};
-		int len =0;
-		int i = 0;
-		int mp;
+		int i =0;
 
 		
 		if(pDevInfo == NULL)
@@ -504,12 +503,9 @@ int WriteLORAChn(LoraCfg *pLoraCfg)
 					buffer[i] = ((tmp & (0xFF000000 >> 8*i)) >> (24-8*i));	
 				}
 				AT24C08_WriteByte(addr,sizeof(pLoraCfgbuf->iChn),buffer);
-				
-				
-				return 0;
 			
 			}
-			
+			return 0;
 			
 }
 
@@ -525,10 +521,8 @@ int ReadLORAChn(LoraCfg *pLoraCfg)
 	
 		LoraCfg *pLoraCfgbuf = pLoraCfg;
 		uint16_t i = 2;
-		char buf[20] = {0};
 		char setcmdbuff[20] = {0};
 		char responsebuff[20] = {0};
-		int len= 0;
 		int iChn = 0;
 		int addr = 0;
 		int tmp =0;
