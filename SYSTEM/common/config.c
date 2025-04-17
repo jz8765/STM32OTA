@@ -196,7 +196,7 @@ int WriteDevInfo(DevInfo *pDevInfo)
 	
 		DevInfo *pDevInfobuf = pDevInfo;
 	
-		int addr = 0;//从24C08的地址0开始存储设备信息
+		int addr = 0;
 	  int tmp = 0;
 		u8 buffer[256] = {0};
 		u8 cDeviceIdbuf[16] = {0};
@@ -210,7 +210,7 @@ int WriteDevInfo(DevInfo *pDevInfo)
 			return -1;
 		}
 		addr = DevInfo24C08addr;
-//存储设备ID	//"Y011253A4561"
+//存储设备ID	
 		if(strlen(pDevInfobuf->cDeviceId) > 16)//目前预留给设备ID16字节，如果扩充则更改
 		{
 				return -1;
@@ -219,8 +219,7 @@ int WriteDevInfo(DevInfo *pDevInfo)
 		buffer[0] = strlen(pDevInfobuf->cDeviceId);
 		for(i = 0;i < strlen(pDevInfobuf->cDeviceId);i++)
 		{
-				buffer[i+1] = pDevInfobuf->cDeviceId[i];
-				printf("输入数据i = %i ,%i\r\n",i,buffer[i]);			
+				buffer[i+1] = pDevInfobuf->cDeviceId[i];	
 		}
 					
 				AT24C08_WriteByte(addr, strlen((char*)pDevInfobuf->cDeviceId)+1,buffer);
@@ -267,13 +266,13 @@ int WriteDevInfo(DevInfo *pDevInfo)
 设备信息在24C08的0地址起始位开始存储
 返回值：0成功，<0失败
 */
-int ReadDevInfo(DevInfo *pDevInfo)  //DevInfobuf
+int ReadDevInfo(DevInfo *pDevInfo)  
 {
 	 int i = 0;
 	 int j =0;
 	 int addr = 0;
 	 u8  buffer[256] = {0};
-	 u8  cDeviceIdbuf[16] = {0};//设备ID缓存
+	 u8  cDeviceIdbuf[16] = {0};
 	 int time = 0;
 	 
 	 int tmp = 0;
@@ -297,14 +296,9 @@ int ReadDevInfo(DevInfo *pDevInfo)  //DevInfobuf
 			}
 			cDeviceIdbuf[j] = '\0';
 		}
-//		for(i = 0; i<sizeof(pDevInfobuf->cDeviceId); i++)
-//		{
-//				AT24C08_ReadByte(addr+i,sizeof(pDevInfobuf->cDeviceId),&cDeviceIdbuf[i]);
-//		}
-//		
+
 		strcpy(pDevInfobuf->cDeviceId,(char*)cDeviceIdbuf);
 
-		printf("读取数据位333：ID = %s\r\n",pDevInfobuf->cDeviceId);	
 		
 //读取设备数据上报时间
 		for(i = 0; i<sizeof(pDevInfobuf->iReportInterval); i++)//	先读取时间的高八位，读取顺序是从高到低
@@ -314,13 +308,11 @@ int ReadDevInfo(DevInfo *pDevInfo)  //DevInfobuf
 			
 		}		
 		pDevInfobuf->iReportInterval = time;
-		printf("获取时间= %d \r\n",time); 
 		
 //读取设备是否为住设备
 		
 		AT24C08_ReadByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval),sizeof(pDevInfobuf->iIsMaster),&buffer[0]);
 		pDevInfobuf->iIsMaster = (unsigned char)buffer[0];
-		printf("读取主设备 = %c\r\n",buffer[0]);		
 //读取保留字节，后续扩充使用
 //			 for(i = 0; i < sizeof(pDevInfobuf->Reserved); i++)
 //			 {
