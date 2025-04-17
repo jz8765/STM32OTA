@@ -179,10 +179,6 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 		
 		
 			return 0;
-		
-		
-		
-
 }
 
 
@@ -190,7 +186,153 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 
 
 
+ /*
+写设备基本信息,设备信息在24C08的0地址起始位开始存储。
+返回值：0成功，<0失败
+ 24C08 一共可以写入1024字节，每页16字节，共有64页
+*/
+int WriteDevInfo(DevInfo *pDevInfo)
+{
+	
+		DevInfo *pDevInfobuf = pDevInfo;
+	
+		int addr = 0;//从24C08的地址0开始存储设备信息
+	  int tmp = 0;
+		u8 buffer[256] = {0};
+		u8 cDeviceIdbuf[16] = {0};
+		int len =0;
+		int i = 0;
+		int mp;
 
+		
+		if(pDevInfo == NULL)
+		{
+			return -1;
+		}
+		addr = DevInfo24C08addr;
+//存储设备ID	//"Y011253A4561"
+		if(strlen(pDevInfobuf->cDeviceId) > 16)//目前预留给设备ID16字节，如果扩充则更改
+		{
+				return -1;
+		
+		}
+		buffer[0] = strlen(pDevInfobuf->cDeviceId);
+		for(i = 0;i < strlen(pDevInfobuf->cDeviceId);i++)
+		{
+				buffer[i+1] = pDevInfobuf->cDeviceId[i];
+				printf("输入数据i = %i ,%i\r\n",i,buffer[i]);			
+		}
+					
+				AT24C08_WriteByte(addr, strlen((char*)pDevInfobuf->cDeviceId)+1,buffer);
+					
+//存储数据上报时间
+			if(pDevInfobuf->iReportInterval < 0)
+			{
+				return -1;
+			}
+			for(i = 0; i<sizeof(pDevInfobuf->iReportInterval); i++)
+			{
+				tmp = pDevInfobuf->iReportInterval;
+				buffer[i] = ((tmp & (0xFF000000 >> 8*i)) >> (24-8*i));
+			}
+			AT24C08_WriteByte(addr+sizeof(pDevInfobuf->cDeviceId),sizeof(pDevInfobuf->iReportInterval),buffer);
+		
+		
+		  
+//存储主设备
+			
+			AT24C08_WriteByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval),sizeof(pDevInfobuf->iIsMaster),&pDevInfobuf->iIsMaster);
+
+	
+//写入保留字节,此处按照256字节写入，后续以实际扩展需求修改写入数据///////////////
+			
+//			for(i = 0; i < strlen((char*)pDevInfobuf->Reserved); i++)
+//			{
+//				buffer[i] = pDevInfobuf->Reserved[i];
+//				printf("保留= %c i =%i len = %i\r\n",buffer[i],i,sizeof(pDevInfobuf->Reserved));		
+//			}
+//		
+//		  AT24C08_WriteByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval)+sizeof(pDevInfobuf->iIsMaster),strlen((char*)pDevInfobuf->Reserved),pDevInfobuf->Reserved);
+//////////////////写入保留字节结束/////////////////////////////////////////////				
+					
+				return 0;
+}
+
+ 
+ 
+ 
+ 
+ /*
+读设备基本信息
+设备信息在24C08的0地址起始位开始存储
+返回值：0成功，<0失败
+*/
+int ReadDevInfo(DevInfo *pDevInfo)  //DevInfobuf
+{
+	 int i = 0;
+	 int j =0;
+	 int addr = 0;
+	 u8  buffer[256] = {0};
+	 u8  cDeviceIdbuf[16] = {0};//设备ID缓存
+	 int time = 0;
+	 
+	 int tmp = 0;
+ 
+	 DevInfo *pDevInfobuf = pDevInfo;
+	 if(pDevInfobuf == NULL)
+	 {
+				return -1;
+	 
+	 }
+	 addr = DevInfo24C08addr;
+//读取设备ID	
+	  AT24C08_ReadByte(addr+i,sizeof(pDevInfobuf->cDeviceId),&buffer[0]);
+	  tmp = buffer[0];
+		if(tmp <= sizeof(pDevInfobuf->cDeviceId))
+		{
+			for(j = 0; j< tmp;j++)
+			{
+			 AT24C08_ReadByte(addr+j+1,sizeof(pDevInfobuf->cDeviceId),&cDeviceIdbuf[j]);
+			
+			}
+			cDeviceIdbuf[j] = '\0';
+		}
+//		for(i = 0; i<sizeof(pDevInfobuf->cDeviceId); i++)
+//		{
+//				AT24C08_ReadByte(addr+i,sizeof(pDevInfobuf->cDeviceId),&cDeviceIdbuf[i]);
+//		}
+//		
+		strcpy(pDevInfobuf->cDeviceId,(char*)cDeviceIdbuf);
+
+		printf("读取数据位333：ID = %s\r\n",pDevInfobuf->cDeviceId);	
+		
+//读取设备数据上报时间
+		for(i = 0; i<sizeof(pDevInfobuf->iReportInterval); i++)//	先读取时间的高八位，读取顺序是从高到低
+		{
+				AT24C08_ReadByte(addr+sizeof(pDevInfobuf->cDeviceId)+i,sizeof(pDevInfobuf->iReportInterval),&buffer[i]);
+			  time |= buffer[i] << (24-8*i);
+			
+		}		
+		pDevInfobuf->iReportInterval = time;
+		printf("获取时间= %d \r\n",time); 
+		
+//读取设备是否为住设备
+		
+		AT24C08_ReadByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval),sizeof(pDevInfobuf->iIsMaster),&buffer[0]);
+		pDevInfobuf->iIsMaster = (unsigned char)buffer[0];
+		printf("读取主设备 = %c\r\n",buffer[0]);		
+//读取保留字节，后续扩充使用
+//			 for(i = 0; i < sizeof(pDevInfobuf->Reserved); i++)
+//			 {
+//				 AT24C08_ReadByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval)+sizeof(pDevInfobuf->iIsMaster)+i,sizeof(pDevInfobuf->Reserved),&buffer[i]);	
+//			 }		
+//				strcpy((char*)pDevInfobuf->Reserved,(char*)buffer);
+//			 printf("读取保留1111 = %s i =%i\r\n",pDevInfobuf->Reserved,i);
+//读取保留字节结束			 
+			 	 
+		return 0;
+ 
+}
 
 
 
