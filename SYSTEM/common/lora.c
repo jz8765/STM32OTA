@@ -136,7 +136,67 @@ int DefaultLoraDevice(LoraCfg *pLoraCfg)
 }
 
 
+/*
+设置LORA无线速率
+返回值：0成功，<0失败
 
+
+*/
+int SetLORASpeed(LoraCfg *pLoraCfg)
+{
+			LoraCfg *pLoraCfgbuf = pLoraCfg;
+      uint16_t i = 2;
+			int Speedbuf = 0;  //无线信道
+			char buf[120] = {0};
+			char setcmdbuff[120] = {0};
+			char responsebuff[120] = {0};
+
+			
+			if(pLoraCfgbuf == NULL)
+			{
+				  return -1;
+			}
+			if(pLoraCfgbuf->Speed > 8 || pLoraCfgbuf->Speed < 1)
+			{
+//				  printf("速度参数设置非法:%i \r\n",pLoraCfgbuf->Speed);
+					return -1;
+			}
+			//待添加从EEPROM读取组ID，判断是否更新。
+			Speedbuf = pLoraCfgbuf->Speed;
+			
+			while(i)
+			{
+				SendCmdToLora("AT");//查询模块是否进入了AT模式
+				if(strstr((char*)g_uart2_buff,"OK"))
+				{
+					break;		
+				}
+				i--;
+			}
+			if(i == 0 && (strstr((char*)g_uart2_buff,"OK") == NULL))
+			{
+//				printf("未进入AT模式:%i %s  \r\n",i,(char*)g_uart2_buff);
+				return -1;
+			}
+
+			sprintf(setcmdbuff, "AT+S%i",Speedbuf);	
+			strcpy(responsebuff,SendCmdToLora(setcmdbuff));	
+			
+			sprintf(buf,"OK+S:%i",Speedbuf);
+
+			
+			if(strncmp(buf,responsebuff,strlen(buf)) == 0)
+			{
+//				printf("设置Lora无线速率正常 = %s",responsebuff);
+				GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式，保存设置参数
+				
+				//暂时未添加设备无线速率信息到EEPROM。
+				return 0;
+			
+			}
+			
+			
+}
 
 
 
