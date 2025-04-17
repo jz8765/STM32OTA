@@ -9,7 +9,8 @@ char* ReceDataFromLora(void);
 int DefaultLoraDevice(LoraCfg *pLoraCfg);
 int SetLORASpeed(LoraCfg *pLoraCfg);
 int ReadLORAVersion(LoraCfg *pLoraCfg);
-
+int SetLORAPower(LoraCfg *pLoraCfg);
+int ReadLORAPower(LoraCfg *pLoraCfg);
 
 
 

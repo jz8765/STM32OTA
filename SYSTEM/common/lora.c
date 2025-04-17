@@ -306,6 +306,125 @@ int ReadLORAVersion(LoraCfg *pLoraCfg)
 
 
 
+/*
+设置LORA无线发射功率 -6~22dBm
+返回值：0成功，<0失败
+
+
+*/
+int SetLORAPower(LoraCfg *pLoraCfg)
+{
+			LoraCfg *pLoraCfgbuf = pLoraCfg;
+      uint16_t i = 2;
+			int Powerbuf = 0;  //无线功率
+			char buf[120] = {0};
+			char setcmdbuff[120] = {0};
+			char responsebuff[120] = {0};
+
+			
+			if(pLoraCfgbuf == NULL)
+			{
+				  return -1;
+			}
+			if(pLoraCfgbuf->Power > 22 || pLoraCfgbuf->Power < -6)
+			{
+//				  printf("功率参数设置非法:%i \r\n",pLoraCfgbuf->Power);
+					return -1;
+			}
+			//待添加从EEPROM读取组ID，判断是否更新。
+			Powerbuf = pLoraCfgbuf->Power;
+			
+			while(i)
+			{
+				SendCmdToLora("AT");//查询模块是否进入了AT模式
+				if(strstr((char*)g_uart2_buff,"OK"))
+				{
+					break;		
+				}
+				i--;
+			}
+			if(i == 0 && (strstr((char*)g_uart2_buff,"OK") == NULL))
+			{
+//				printf("未进入AT模式:%i %s  \r\n",i,(char*)g_uart2_buff);
+				return -1;
+			}
+
+			sprintf(setcmdbuff, "AT+P%i",Powerbuf);	
+			strcpy(responsebuff,SendCmdToLora(setcmdbuff));	
+			
+			sprintf(buf,"OK+P:%i",Powerbuf);
+
+			
+			if(strncmp(buf,responsebuff,strlen(buf)) == 0)
+			{
+//				printf("设置Lora无线功率正常 = %s",responsebuff);
+				GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式，保存设置参数
+				
+				//待添加更新设备信息到EEPROM。
+				return 0;
+			
+			}
+			
+			
+}
+
+
+
+
+/*
+读LORA无线发射功率
+速率范围-6~22dBm
+返回值：0成功，<0失败
+*/
+int ReadLORAPower(LoraCfg *pLoraCfg)
+{
+	
+		LoraCfg *pLoraCfgbuf = pLoraCfg;
+		uint16_t i = 2;
+		char buf[120] = {0};
+		char setcmdbuff[120] = {0};
+		char responsebuff[120] = {0};
+		int len= 0;
+		
+		
+		if(pLoraCfgbuf == NULL)
+		{
+				return -1;
+		}
+
+		while(i)
+			{
+				SendCmdToLora("AT");//查询模块是否进入了AT模式
+				if(strstr((char*)g_uart2_buff,"OK"))
+				{
+					break;		
+				}
+				i--;
+			}
+			if(i == 0 && (strstr((char*)g_uart2_buff,"OK") == NULL))
+			{
+//				printf("Recv,未进入AT模式:%i %s  \r\n",i,(char*)g_uart2_buff);
+				return -1;
+			}
+			
+			sprintf(setcmdbuff, "AT+P?");	
+			strcpy(responsebuff,SendCmdToLora(setcmdbuff));	
+			
+			if(strstr(responsebuff,"OK+P:"))
+			{
+				pLoraCfgbuf->Power = atoi(&responsebuff[strlen("OK+P:")]);
+				if(pLoraCfgbuf->Power > 22 || pLoraCfgbuf->Power < -6)
+				{
+//					printf("读取速率不正确\r\n");
+					return -1;	
+				}
+			
+			}
+			GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式
+	
+			return 0;
+
+}
 
 
 
