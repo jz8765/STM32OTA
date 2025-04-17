@@ -8,7 +8,7 @@
 extern uint16_t g_uart2_recv_len;
 extern uint8_t g_uart2_buff[128];
 
-void SendCmdToLora(char* cmd)
+char* SendCmdToLora(char* cmd)
 {
 	int i = 0;
 	if (cmd)
@@ -25,6 +25,7 @@ void SendCmdToLora(char* cmd)
 		delay_ms(1000);
 		printf("Recv:%s\r\n",(char*)g_uart2_buff);
 //		GPIO_SetBits(GPIOC,GPIO_Pin_2);
+		return (char*)g_uart2_buff;
 	}
 	else
 	{
