@@ -4,6 +4,7 @@
 #include "stdio.h"
 #include <string.h>
 #include "delay.h"
+#include "config.h"
 
 extern uint16_t g_uart2_recv_len;
 extern uint8_t g_uart2_buff[128];
@@ -69,7 +70,70 @@ char* ReceDataFromLora(void)
 
 
 
+/*
+恢复出厂设置
+参数更新为默认值
+返回值：0成功，<0失败
+*/
+int DefaultLoraDevice(LoraCfg *pLoraCfg)
+{
+			LoraCfg *pLoraCfgbuf = pLoraCfg;
+      uint16_t i = 2;
+			char buf[120] = {0};
+			char setcmdbuff[120] = {0};
+			char responsebuff[120] = {0};
 
+			
+			if(pLoraCfgbuf == NULL)
+			{
+				  return -1;
+			}
+
+			//待添加从EEPROM读取组ID，判断是否更新。
+			
+			
+			
+			
+			while(i)
+			{
+				SendCmdToLora("AT");//查询模块是否进入了AT模式
+				if(strstr((char*)g_uart2_buff,"OK"))
+				{
+					break;		
+				}
+				i--;
+			}
+			if(i == 0 && (strstr((char*)g_uart2_buff,"OK") == NULL))
+			{
+//				printf("未进入AT模式:%i %s  \r\n",i,(char*)g_uart2_buff);
+				return -1;
+			}
+
+			sprintf(setcmdbuff, "AT+DEFAULT");	
+			strcpy(responsebuff,SendCmdToLora(setcmdbuff));	
+			
+			sprintf(buf,"OK+DEFAULT");
+
+			
+			if(strncmp(buf,responsebuff,strlen(buf)) == 0)
+			{
+				
+				GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式，保存设置参数
+				pLoraCfgbuf->iBitRate = 9600;
+				pLoraCfgbuf->PARITYBIT = 0;
+				pLoraCfgbuf->Power = 22;
+				pLoraCfgbuf->Speed = 3;
+				pLoraCfgbuf->STOPBIT = 1;
+				pLoraCfgbuf->iChn =28;
+//				printf("恢复Lora模块出厂默认值 = %s ",responsebuff);			
+				
+				//待添加更新设备信息到EEPROM。
+				return 0;
+			
+			}
+
+
+}
 
 
 
