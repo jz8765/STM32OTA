@@ -34,6 +34,37 @@ char* SendCmdToLora(char* cmd)
 }
 
 
+//HC-15模块正常工作模式 发送数据
+int SendDataToLora(char *SendData)
+{
+	int i = 0;
+	GPIO_SetBits(GPIOC,GPIO_Pin_2); //确保HC-15模块处在正常工作模式 KEY=1
+	if (SendData)
+	{
+		memset(g_uart2_buff,0,sizeof(g_uart2_buff));
+		g_uart2_recv_len = 0;
+//		printf("send LORA Data:%s\r\n",SendData);
+		for(i=0; i<strlen(SendData);i++)
+		{
+			USART_SendData(USART2,SendData[i]);
+			while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断
+		}
+		return 0;
+	}
+	else
+	{
+		printf("%s:%d\n",__func__,__LINE__);
+		return -1;
+	}
+	
+}
+//HC-15模块正常工作模式 数据接收
+char* ReceDataFromLora(void)
+{
+  GPIO_SetBits(GPIOC,GPIO_Pin_2); //确保HC-15模块处在正常工作模式 KEY=1
+	return (char*)g_uart2_buff;
+	
+}
 
 
 
