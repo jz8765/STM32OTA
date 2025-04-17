@@ -3,16 +3,16 @@
 #include "string.h"
 #include "stdio.h"
 #include "stdarg.h"
-
 #include "uart.h"
 #include "24c08.h"
 #include "config.h"
-
+#include "lora.h"
 #include <stdlib.h>
+#include "gpio.h"
 
 
-
-
+extern uint16_t g_uart2_recv_len;
+extern uint8_t g_uart2_buff[128];
 
 
 /*
@@ -440,6 +440,158 @@ int ReadLiquidAlarmInfo(LiquidAlarmInfo *pInfo)
 
  
 
+/*
+写LORA信道信息
+返回值：0成功，<0失败
+更新通道信息到EEPROM，并且对Lora模块设置新通道参数
+*/
+int WriteLORAChn(LoraCfg *pLoraCfg)
+{
+			LoraCfg *pLoraCfgbuf = pLoraCfg;
+      u8 i = 2;
+			int iChn = 0;  
+	    int tmp = 0;
+			char buf[20] = {0};
+			char setcmdbuff[20] = {0};
+			char responsebuff[20] = {0};
+			u8 buffer[256] = {0};
+			int addr = 0;
+
+			
+			if(pLoraCfgbuf == NULL)
+			{
+				  return -1;
+			}
+			if(pLoraCfg->iChn > 40 || pLoraCfgbuf->iChn < 1)
+			{
+//					printf("输入非法的信道号\r\n");
+					return -1;
+			}
+	
+			iChn = pLoraCfgbuf->iChn;
+			
+			while(i)
+			{
+				SendCmdToLora("AT");//查询模块是否进入了AT模式
+				if(strstr((char*)g_uart2_buff,"OK"))
+				{
+					break;		
+				}
+				i--;
+			}
+			if(i == 0 && (strstr((char*)g_uart2_buff,"OK") == NULL))
+			{
+//				printf("未进入AT模式:%i %s  \r\n",i,(char*)g_uart2_buff);
+				return -1;
+			}
+
+			sprintf(setcmdbuff, "AT+C0%i",iChn);	
+			strcpy(responsebuff,SendCmdToLora(setcmdbuff));	
+			
+			sprintf(buf,"OK+C:%i",iChn);
+
+			
+			if(strncmp(buf,responsebuff,strlen(buf)) == 0)
+			{
+//				printf("设置Lora信号通道正常 = %s",responsebuff);
+				GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式，保存设置参数
+				
+				//更新信道值到EEPROM。
+				addr = LoraCfg24C08addr;
+				for(i = 0; i<sizeof(pLoraCfgbuf->iChn); i++)
+				{
+					tmp = pLoraCfgbuf->iChn;
+					buffer[i] = ((tmp & (0xFF000000 >> 8*i)) >> (24-8*i));	
+				}
+				AT24C08_WriteByte(addr,sizeof(pLoraCfgbuf->iChn),buffer);
+				
+				
+				return 0;
+			
+			}
+			
+			
+}
+
+
+
+/*
+读LORA信道信息
+信道范围1-40
+返回值：0成功，<0失败
+*/
+int ReadLORAChn(LoraCfg *pLoraCfg)
+{
+	
+		LoraCfg *pLoraCfgbuf = pLoraCfg;
+		uint16_t i = 2;
+		char buf[20] = {0};
+		char setcmdbuff[20] = {0};
+		char responsebuff[20] = {0};
+		int len= 0;
+		int iChn = 0;
+		int addr = 0;
+		int tmp =0;
+		u8 buffer[256] = {0};
+		
+		
+		if(pLoraCfgbuf == NULL)
+		{
+				return -1;
+		}
+
+		while(i)
+			{
+				SendCmdToLora("AT");//查询模块是否进入了AT模式
+				if(strstr((char*)g_uart2_buff,"OK"))
+				{
+					break;		
+				}
+				i--;
+			}
+			if(i == 0 && (strstr((char*)g_uart2_buff,"OK") == NULL))
+			{
+//				printf("Recv,未进入AT模式:%i %s  \r\n",i,(char*)g_uart2_buff);
+				return -1;
+			}
+			
+			sprintf(setcmdbuff, "AT+C?");	
+			strcpy(responsebuff,SendCmdToLora(setcmdbuff));	
+			
+			if(strstr(responsebuff,"OK+C:"))
+			{
+				iChn = atoi(&responsebuff[strlen("OK+C:")]);
+				if(iChn > 40 || iChn < 0)
+				{
+//					printf("读取信道不正确\n");
+					return -1;	
+				}
+				//从EEPROM读取信道值，如果Lora返回值和存储值不一致返回错误码-2.
+				addr = LoraCfg24C08addr;
+
+				for(i = 0; i<sizeof(pLoraCfgbuf->iChn); i++)//	先读取高8位，读取顺序是从高到低
+				{
+						AT24C08_ReadByte(addr+i,sizeof(pLoraCfgbuf->iChn),&buffer[i]);
+						tmp |= buffer[i] << (24-8*i);	
+				}	
+
+				if(iChn == tmp)
+				{
+					pLoraCfgbuf->iChn = tmp;		
+				}
+				else{
+				
+					return -2;//24C08读取得到信道和HC-5实际返回信道不一致，返回-2
+				}
+				
+			
+			}
+					
+			GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式
+	
+			return 0;
+
+}
 
 
 
