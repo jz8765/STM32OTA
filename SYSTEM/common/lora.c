@@ -28,12 +28,13 @@ char* SendCmdToLora(char* cmd)
 		delay_ms(1000);
 		printf("Recv:%s\r\n",(char*)g_uart2_buff);
 //		GPIO_SetBits(GPIOC,GPIO_Pin_2);
-		return (char*)g_uart2_buff;
+		
 	}
 	else
 	{
 		printf("%s:%d\n",__func__,__LINE__);
 	}
+	return (char*)g_uart2_buff;
 }
 
 
@@ -130,10 +131,10 @@ int DefaultLoraDevice(LoraCfg *pLoraCfg)
 //				printf("恢复Lora模块出厂默认值 = %s ",responsebuff);			
 				
 				//待添加更新设备信息到EEPROM。
-				return 0;
+				
 			
 			}
-
+      return 0;
 
 }
 
@@ -193,11 +194,11 @@ int SetLORASpeed(LoraCfg *pLoraCfg)
 				GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式，保存设置参数
 				
 				//暂时未添加设备无线速率信息到EEPROM。
-				return 0;
+				
 			
 			}
 			
-			
+			return 0;
 }
 
 
@@ -211,10 +212,8 @@ int ReadLORASpeed(LoraCfg *pLoraCfg)
 	
 		LoraCfg *pLoraCfgbuf = pLoraCfg;
 		uint16_t i = 2;
-		char buf[120] = {0};
 		char setcmdbuff[120] = {0};
 		char responsebuff[120] = {0};
-		int len= 0;
 		
 		
 		if(pLoraCfgbuf == NULL)
@@ -267,9 +266,7 @@ int ReadLORAVersion(char*pVersion)
 {
 	
 		uint16_t i = 2;
-		char buf[120] = {0};
 		char setcmdbuff[120] = {0};
-		char responsebuff[120] = {0};
 		
 		
 		if(pVersion == NULL)
@@ -359,9 +356,10 @@ int SetLORAPower(LoraCfg *pLoraCfg)
 				GPIO_SetBits(GPIOC,GPIO_Pin_2);//退出AT模式，保存设置参数
 				
 				//待添加更新设备信息到EEPROM。
-				return 0;
+				
 			
 			}		
+			return 0;
 }
 
 
