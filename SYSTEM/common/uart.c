@@ -219,7 +219,12 @@ int fputc(int ch, FILE *f)
     return ch;
 }  
 #endif
- 
+//__use_no_semihosting was requested, but _ttywrch was?
+void _ttywrch(int ch)
+{
+		ch = ch;
+
+}
 
 
 //串口1在1字节接收完成回调函数，中断服务程序USART1_IRQHandler
