@@ -37,6 +37,8 @@ extern int MQTT_Ping(void);
 extern int MQTTSerialize_publish(unsigned char* buf, int buflen, unsigned char dup, int qos, unsigned char retained, unsigned short packetid,
 		MQTTString topicName, unsigned char* payload, int payloadlen);
 //主函数，采用外部8M晶振，72M系统主频，可以在void SetSysClock(void)函数中选择主频率设置
+unsigned char mqttRecv[512] = {0};
+
 int main(void)
  {	
 	int i;
@@ -46,7 +48,7 @@ int main(void)
 	int voltage = 0;
 	int errCnt = 0;
 	unsigned long lastPing,lastReport;
-	unsigned char mqttRecv[512] = {0};
+//	unsigned char mqttRecv[512] = {0};
 	int sendInterval = 300;
 	MQTTString topicString = MQTTString_initializer;
 	
