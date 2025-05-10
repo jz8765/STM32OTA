@@ -14,7 +14,7 @@
 extern uint16_t g_uart2_recv_len;
 extern uint8_t g_uart2_buff[128];
 
-
+uint8_t gFlagMaster =0;
 /*
 写MQTT服务器配置信息
 pMqttCfg:服务器配置信息
@@ -192,6 +192,7 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 写设备基本信息,设备信息在24C08的0地址起始位开始存储。
 返回值：0成功，<0失败
  24C08 一共可以写入1024字节，每页16字节，共有64页
+写字符串时在首地址先写字符串长度值，为了读取操作时读取正确长度的数据提供依据。
 */
 int WriteDevInfo(DevInfo *pDevInfo)
 {
@@ -200,8 +201,11 @@ int WriteDevInfo(DevInfo *pDevInfo)
 	
 		int addr = 0;
 	  int tmp = 0;
-		u8 buffer[256] = {0};
+		u8 buffer[32] = {0};
 		int i =0;
+		int j =0;
+		int isalvenum= 0;
+		u8 DeviceNObuf[16][16] = {0};
 
 		
 		if(pDevInfo == NULL)
@@ -210,18 +214,20 @@ int WriteDevInfo(DevInfo *pDevInfo)
 		}
 		addr = DevInfo24C08addr;
 //存储设备ID	
-		if(strlen(pDevInfobuf->cDeviceId) > 16)//目前预留给设备ID16字节，如果扩充则更改
+		tmp = strlen(pDevInfobuf->cDeviceId);
+		if(tmp > 16)//目前预留给设备ID16字节，如果扩充则更改
 		{
 				return -1;
 		
 		}
-		buffer[0] = strlen(pDevInfobuf->cDeviceId);
-		for(i = 0;i < strlen(pDevInfobuf->cDeviceId);i++)
+		buffer[0] = tmp;
+		for(i = 0;i < tmp;i++)
 		{
 				buffer[i+1] = pDevInfobuf->cDeviceId[i];	
 		}
 					
 				AT24C08_WriteByte(addr, strlen((char*)pDevInfobuf->cDeviceId)+1,buffer);
+		
 					
 //存储数据上报时间
 			if(pDevInfobuf->iReportInterval < 0)
@@ -242,16 +248,34 @@ int WriteDevInfo(DevInfo *pDevInfo)
 			AT24C08_WriteByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval),sizeof(pDevInfobuf->iIsMaster),&pDevInfobuf->iIsMaster);
 
 	
-//写入保留字节,此处按照256字节写入，后续以实际扩展需求修改写入数据///////////////
+//保留字节里用161字节存储10个从设备的ID和设备个数
+//存储从设备ID个数
+			AT24C08_WriteByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval)+sizeof(pDevInfobuf->iIsMaster),\
+												sizeof(pDevInfobuf->cSlaveNum),(u8*)&pDevInfobuf->cSlaveNum);
+
+//主设备存储10个从设备ID号
+			isalvenum = pDevInfobuf->cSlaveNum;
+			if(pDevInfobuf->iIsMaster == HOSTDEVICE)
+			{
+					for(i = 0; i < isalvenum;i++)
+					{
+							tmp = strlen(pDevInfobuf->cSlaveDeviceId[i]);//设备ID字符串的长度
+						  DeviceNObuf[i][0] = tmp;//字符串长度放在存储的第一位
+						
+							if(tmp > 16)
+							{
+									return -1;					
+							}						
+							for(j = 0;j < tmp;j++)
+							{	
+								  DeviceNObuf[i][j+1] = pDevInfobuf->cSlaveDeviceId[i][j];
+							}
+							AT24C08_WriteByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval)+\
+																sizeof(pDevInfobuf->iIsMaster)+sizeof(pDevInfobuf->cSlaveNum)+17*i,\
+													      tmp+1,DeviceNObuf[i]);
+					}				
 			
-//			for(i = 0; i < strlen((char*)pDevInfobuf->Reserved); i++)
-//			{
-//				buffer[i] = pDevInfobuf->Reserved[i];
-//				printf("保留= %c i =%i len = %i\r\n",buffer[i],i,sizeof(pDevInfobuf->Reserved));		
-//			}
-//		
-//		  AT24C08_WriteByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval)+sizeof(pDevInfobuf->iIsMaster),strlen((char*)pDevInfobuf->Reserved),pDevInfobuf->Reserved);
-//////////////////写入保留字节结束/////////////////////////////////////////////				
+			}			
 					
 				return 0;
 }
@@ -271,10 +295,11 @@ int ReadDevInfo(DevInfo *pDevInfo)
 	 int j =0;
 	 int addr = 0;
 	 u8  buffer[256] = {0};
-	 u8  cDeviceIdbuf[16] = {0};
+	 u8  cDeviceIdbuf[16];
 	 int time = 0;
 	 
 	 int tmp = 0;
+	 int count = 0;
  
 	 DevInfo *pDevInfobuf = pDevInfo;
 	 if(pDevInfobuf == NULL)
@@ -291,12 +316,12 @@ int ReadDevInfo(DevInfo *pDevInfo)
 			for(j = 0; j< tmp;j++)
 			{
 			 AT24C08_ReadByte(addr+j+1,sizeof(pDevInfobuf->cDeviceId),&cDeviceIdbuf[j]);
-			
 			}
-			cDeviceIdbuf[j] = '\0';
 		}
-
+		
 		strcpy(pDevInfobuf->cDeviceId,(char*)cDeviceIdbuf);
+		pDevInfobuf->cDeviceId[tmp] ='\0';
+
 
 		
 //读取设备数据上报时间
@@ -308,18 +333,43 @@ int ReadDevInfo(DevInfo *pDevInfo)
 		}		
 		pDevInfobuf->iReportInterval = time;
 		
-//读取设备是否为住设备
+//读取设备是否为主设备
 		
 		AT24C08_ReadByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval),sizeof(pDevInfobuf->iIsMaster),&buffer[0]);
 		pDevInfobuf->iIsMaster = (unsigned char)buffer[0];
-//读取保留字节，后续扩充使用
-//			 for(i = 0; i < sizeof(pDevInfobuf->Reserved); i++)
-//			 {
-//				 AT24C08_ReadByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval)+sizeof(pDevInfobuf->iIsMaster)+i,sizeof(pDevInfobuf->Reserved),&buffer[i]);	
-//			 }		
-//				strcpy((char*)pDevInfobuf->Reserved,(char*)buffer);
-//			 printf("读取保留1111 = %s i =%i\r\n",pDevInfobuf->Reserved,i);
-//读取保留字节结束			 
+		
+//读取保留字节，第一次扩充使用
+	 
+		if(pDevInfobuf->iIsMaster == HOSTDEVICE)
+		{
+					AT24C08_ReadByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval)+\
+														sizeof(pDevInfobuf->iIsMaster),sizeof(pDevInfobuf->cSlaveNum),&buffer[0]);
+					tmp = buffer[0];
+					pDevInfobuf->cSlaveNum = tmp;
+					for(i = 0; i < tmp;i++)//从机个数
+					{
+
+						//读取ID字符长度
+						  AT24C08_ReadByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval)+\
+														sizeof(pDevInfobuf->iIsMaster)+sizeof(pDevInfobuf->cSlaveNum),sizeof(pDevInfobuf->cSlaveDeviceId),&buffer[1]);
+//							printf("cDeviceIdbuf[1111]  = %d\r\n",buffer[1]);
+							count = buffer[1];
+							for(j = 0; j < count; j++)
+						  {
+										AT24C08_ReadByte(addr+sizeof(pDevInfobuf->cDeviceId)+sizeof(pDevInfobuf->iReportInterval)+\
+																		sizeof(pDevInfobuf->iIsMaster)+sizeof(pDevInfobuf->cSlaveNum)+17*i+1+j,\
+																		sizeof(pDevInfobuf->cSlaveDeviceId[i]),&cDeviceIdbuf[j]);
+																		
+							}
+							cDeviceIdbuf[j] = '\0';
+							strcpy(pDevInfobuf->cSlaveDeviceId[i],(char*)cDeviceIdbuf);
+		
+														
+					}
+
+		
+		
+		}
 			 	 
 		return 0;
  

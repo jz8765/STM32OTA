@@ -1,9 +1,17 @@
 #ifndef CONFIG_H_
 #define CONFIG_H_
 
+#include "stm32f10x.h"                  // Device header
+
 #define ADDR_LEN 64
 #define SEC_INFO_LEN 16
 
+
+#define HOSTDEVICE   1
+#define SLAVEDEVICE  0
+
+
+extern uint8_t gFlagMaster;
 
 //24C08 存储参数地址
 /*
@@ -19,8 +27,11 @@
 typedef struct{
 	char cDeviceId[16]; //设备ID
 	int iReportInterval; //数据上报时间,单位：分钟
-	unsigned char iIsMaster; //是否为主设备（有4G+LORA的设备才能成为主设备）
-	unsigned char Reserved[256];//保留字节，后续扩展用
+	unsigned char iIsMaster; //是否为主设备（有4G+LORA的设备才能成为主设备）可以取值HOSTDEVICE 或SLAVEDEVICE
+	char cSlaveNum;
+	char cSlaveDeviceId[10][16];
+	unsigned char Reserved[95];
+//	unsigned char Reserved[256];//保留字节，后续扩展用。第一次扩展：对于主机，Reserved第一个字节cSlaveNum存储从设备ID个数，从第二个字节开始的160个字节cSlaveDeviceId，存储10个从机ID。
 }DevInfo;
 
 typedef struct{
