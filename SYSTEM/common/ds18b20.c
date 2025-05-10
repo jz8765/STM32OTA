@@ -2,13 +2,8 @@
 #include "delay.h"
 #include "sys.h"
 #include <stdio.h>
+#include "ds18b20.h"
 
-unsigned char  flag;
-unsigned int   Temperature;
-unsigned char  temp_buff[9]; //存储读取的字节，read scratchpad为9字节，read rom ID为8字节
-unsigned char  id_buff[8];
-unsigned char  *p;
-unsigned char  crc_data;
 
 void Delay_us(uint32_t nus)
 {
@@ -50,30 +45,38 @@ const unsigned char  CrcTable [256]={
 *Return:
 *Modify:
 *************************************************************/
-void Init18b20 (void)
+int Init18B20_GPIO(void)
 {
 	GPIO_InitTypeDef  GPIO_InitStructure;
-	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);	 //使能PB端口时钟使能
-	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0;	//PA0端口配置
+	RCC_APB2PeriphClockCmd(DS18B20_CLK, ENABLE);	 //使能PB端口时钟使能
+	GPIO_InitStructure.GPIO_Pin = DS18B20_PIN;	//PA0端口配置
 	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP; //推挽输出
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;	//IO口速度为50MHz
-	GPIO_Init(GPIOA, &GPIO_InitStructure);					 //根据设定参数初始化GPIOA
-
-	GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_SET);
-	Delay_us(2); //延时2微秒
-
-	GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_RESET);
-
-	Delay_us(490);   //delay 530 uS//80
-	 GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_RESET);
-	Delay_us(100);   //delay 100 uS//14
-	if(GPIO_ReadInputDataBit(GPIOA ,GPIO_Pin_0)== 0)
-		flag = 1;   //detect 1820 success!
-	else
-		flag = 0;    //detect 1820 fail!
-	Delay_us(480);        //延时480微秒
-GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_SET);
+	GPIO_Init(DS18B20_GPIO, &GPIO_InitStructure);					 //根据设定参数初始化GPIOA
 }
+
+int Init18b20 (void)
+{
+			int flag1 = -1;
+			GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_SET);
+			Delay_us(2); //延时2微秒
+
+			GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_RESET);
+
+			Delay_us(490);   //delay 530 uS//80
+			 GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_SET);
+			Delay_us(100);   //delay 100 uS//14
+			if(GPIO_ReadInputDataBit(DS18B20_GPIO ,DS18B20_PIN)== 0)
+				flag1 = 1;   //detect 1820 success!
+			else
+				flag1 = 0;    //detect 1820 fail!
+			Delay_us(140);        //延时480微秒
+			GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_SET);
+			
+			return flag1;
+
+}
+
 
 /************************************************************
 *Function:向18B20写入一个字节
@@ -86,13 +89,13 @@ void WriteByte (unsigned char  wr)  //单字节写入
 	unsigned char  i;
 	for (i=0;i<8;i++)
 	{
-	 GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_RESET);
+	 GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_RESET);
     	Delay_us(2);
-		if(wr&0x01)	 GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_SET);
-		else   GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_RESET);
+		if(wr&0x01)	 GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_SET);
+		else   GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_RESET);
 		Delay_us(45);   //delay 45 uS //5
 		
-		GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_SET);
+		GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_SET);
 		wr >>= 1;
 	}
 }
@@ -108,33 +111,47 @@ unsigned char ReadByte (void)     //读取单字节
 	unsigned char  i,u=0;
 	for(i=0;i<8;i++)
 	{		
-		GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_RESET);
+		GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_RESET);
 		Delay_us (2);
 		u >>= 1;
 	
-		GPIO_WriteBit(GPIOA, GPIO_Pin_0,Bit_SET);
+		GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_SET);
 		Delay_us (4);
-		if(GPIO_ReadInputDataBit(GPIOA , GPIO_Pin_0) == 1)
+		if(GPIO_ReadInputDataBit(DS18B20_GPIO , DS18B20_PIN) == 1)
 		u |= 0x80;
-		Delay_us (65);
+		Delay_us (45);//65
 	}
 	return(u);
 }
 
+
 /************************************************************
-*Function:读18B20
-*parameter:
+*Function:读18B20寄存器内容,DS18B20共8个寄存器，每个寄存器1字节。
+					Byte0   温度LSB
+					Byte1   温度MSB
+					Byte2   温度报警阈值TH 寄存器
+					Byte3   温度报警阈值TH 寄存器
+					Byte4   配置寄存器
+					Byte5   保留 默认值FFH
+					Byte6   保留
+					Byte7   保留 默认值10H
+					Byte8   CRC
+*parameter: num 读取寄存器数量从0开始，每个寄存器一个字节
+						value：读取的数据值。
 *Return:
 *Modify:
 *************************************************************/
-void read_bytes (unsigned char  j)
+unsigned char Read_18B20(unsigned char num,unsigned char *value)
 {
+	 unsigned char  *p;
+	 p = value;
 	 unsigned char  i;
-	 for(i=0;i<j;i++)
+	 for(i=0;i<num;i++)
 	 {
 		  *p = ReadByte();
 		  p++;
 	 }
+	 return 0;
 }
 
 /************************************************************
@@ -143,52 +160,50 @@ void read_bytes (unsigned char  j)
 *Return:
 *Modify:
 *************************************************************/
-unsigned char Temp_CRC (unsigned char j)
+unsigned char Temp_CRC (unsigned char num,unsigned char *DS18B20_Memory_Value)
 {
    	unsigned char  i,crc_data=0;
-  	for(i=0;i<j;i++)  //查表校验
-    	crc_data = CrcTable[crc_data^temp_buff[i]];
+		if(DS18B20_Memory_Value == NULL)
+		{
+				return -1;
+		}
+  	for(i=0;i<num;i++)  //查表校验
+    	crc_data = CrcTable[crc_data^DS18B20_Memory_Value[i]];
     return (crc_data);
 }
 
-/************************************************************
-*Function:读取温度
-*parameter:
-*Return:
-*Modify:
-*************************************************************/
-void GemTemp (void)
-{
-   read_bytes (9);
-   if (Temp_CRC(9)==0) //校验正确
-   {
-	  Temperature = temp_buff[1]*0x100 + temp_buff[0];
-		Temperature /= 16;
-		Delay_us(10);
-		printf("Temp:%d\r\n",Temperature);
-   }
-}
+
+
 
 /************************************************************
 *Function:内部配置
-*parameter:
+*parameter: Temp_Upper_Limit 温度上限
+						Temp_Lower_Limit 温度下限
+Temp_Resolution  温度的分辨率 1F:9位分辨率；3F：10位分辨率；5F：11位分辨率；7F：12位分辨率
 *Return:
 *Modify:
 *************************************************************/
-void Config18b20 (void)  //重新配置报警限定值和分辨率
+void Config18b20 (int Temp_Upper_Limit,int Temp_Lower_Limit,int Temp_Resolution)  //重新配置报警限定值和分辨率
 {
+		
      Init18b20();
      WriteByte(0xcc);  //skip rom
      WriteByte(0x4e);  //write scratchpad
-     WriteByte(0x19);  //上限
-     WriteByte(0x1a);  //下限
-     WriteByte(0x7f);     //set 12 bit (0.125)
+     WriteByte(Temp_Upper_Limit);  //上限
+     WriteByte(Temp_Lower_Limit);  //下限
+     WriteByte(Temp_Resolution);     //set 12 bit (0.125)
+
      Init18b20();
      WriteByte(0xcc);  //skip rom
      WriteByte(0x48);  //保存设定值
+		 GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_SET);
+		 delay_ms (15);
+
      Init18b20();
      WriteByte(0xcc);  //skip rom
      WriteByte(0xb8);  //回调设定值
+		 while(GPIO_ReadInputDataBit(DS18B20_GPIO ,DS18B20_PIN)== 0);
+		 delay_ms (10);
 }
 
 /************************************************************
@@ -197,37 +212,84 @@ void Config18b20 (void)  //重新配置报警限定值和分辨率
 *Return:
 *Modify:
 *************************************************************/
-void ReadID (void)//读取器件 id
+int8_t ReadID (unsigned char *ID_Value)//读取器件 id
 {
+	
+	if(ID_Value == NULL)
+	{
+			return -1;
+	}
+	
 	Init18b20();
 	WriteByte(0x33);  //read rom
-	read_bytes(8);
+  Read_18B20(8,ID_Value);
+//	for(int i =0; i < 8;i++)
+//	{
+
+//			printf("ID[%d] = %x  \r\n",i,ID_Value[i]);
+//	
+//	}
+	 return 0;
+	
 }
 
-/************************************************************
-*Function:18B20ID全处理
-*parameter:
-*Return:
-*Modify:
-*************************************************************/
-void TemperatuerResult(void)
+
+//获取温度
+float DS18B20_Get_Temp(void)
 {
-  	p = id_buff;
-  	ReadID();
-  Config18b20();
-	Init18b20 ();
-	delay_ms(20);
-	WriteByte(0xcc);   //skip rom
-	WriteByte(0x44);   //Temperature convert
+		uint8_t tpmsb,tplsb;
+		short s_tem;
+	  float f_tem;
+		unsigned char buff[10];
+//	  ReadID(buff);
 
-	Init18b20 ();
-	delay_ms(20);
-	WriteByte(0xcc);   //skip rom
-	WriteByte(0xbe);   //read Temperature
-	p = temp_buff;
-	GemTemp();
+		if(Init18b20() != 1)
+		{
+				return -1;
+		
+		}
+		WriteByte(0xcc);   //skip rom
+	  WriteByte(0x44);   //Temperature convert
+		delay_ms(20);
+		
+		
+		if(Init18b20() != 1)
+		{
+			 return -1;
+		
+		}
+	  WriteByte(0xcc);   //skip rom
+	  WriteByte(0xbe);   //read Temperature
+		Read_18B20(9,buff);
+		
+		if(Temp_CRC(9,buff) != 0)
+		{
+			return -1;
+		}
+		printf("CRC = %x \r\n",Temp_CRC(9,buff));
+		for(int i = 0; i < 9; i++)
+		{
+		
+				printf("map[%i] = %x \r\n",i,buff[i]);
+		}
+		tplsb = buff[0];
+		tpmsb = buff[1];
+
+		s_tem = tpmsb << 8;
+		s_tem = s_tem | (tplsb);
+
+		
+		if(s_tem < 0)
+			f_tem = (~s_tem+1) *0.625;
+		else
+			f_tem = (s_tem*0.625);
+
+		
+		
+		
+		return f_tem / 10.0;
+	
+		
 }
-
-
 
 
