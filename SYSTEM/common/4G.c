@@ -6,6 +6,7 @@
 #include <delay.h>
 #include "MQTTPacket.h"
 #include "protocol.h"
+#include "transport.h"
 
 extern int transport_sendPacketBuffer(/*int sock, */unsigned char* buf, int buflen);
 extern uint8_t Uart3Txbuf[UART3_BUFF_LEN];//发送缓冲
@@ -170,10 +171,21 @@ int PublishMsg(char* topic, char* msg)
 	MQTTString topicString = MQTTString_initializer;
 	topicString.cstring = topic;
 	iLen = MQTTSerialize_publish(Uart3Txbuf, UART3_BUFF_LEN, 0, 0, 0, 0, topicString, (unsigned char*)msg, strlen(msg));
+	printf("MQTTSerialize_publish  = %s UART3_BUFF_LEN = %d strlen(msg) = %d\r\n",msg,UART3_BUFF_LEN,strlen(msg));
 	transport_sendPacketBuffer(Uart3Txbuf,iLen);
 	return 0;
 }
-
+//向某个 topic发送消息,增加了报文长度形参
+int PublishMsg2(char* topic, char* msg,int len)
+{
+	int iLen = 0;
+	MQTTString topicString = MQTTString_initializer;
+	topicString.cstring = topic;
+	iLen = MQTTSerialize_publish(Uart3Txbuf, UART3_BUFF_LEN, 0, 0, 0, 0, topicString, (unsigned char*)msg, len);
+	printf("MQTTSerialize_publish  = %s UART3_BUFF_LEN = %d len = %d iLen = %d\r\n",msg,UART3_BUFF_LEN,len,iLen);
+	transport_sendPacketBuffer(Uart3Txbuf,iLen);
+	return 0;
+}
 
 int PublishLiquidInfo(float val, char* topic)
 {
@@ -182,54 +194,56 @@ int PublishLiquidInfo(float val, char* topic)
 	snprintf(msgBuf,sizeof(msgBuf),"{\"ID\":\"GID_Demo@@@client_user000022\",\"upload_time\":\"5\",\"wake_time\":\"5\",\"version\":\"1.0\",\"params\":{\"Liquid\":{\"value\":%f},\"BAT\":{\"value\":100},\"RSSI\":{\"value\":31}}}",val);
 	PublishMsg(topic,msgBuf);
 }
-
-int LoginOnServer(char* topic)
+/*
+功能：登录服务器
+参数：topic 订阅主题
+			LogMessage 登录报文
+			result 登录结果
+*/
+int LoginOnServer(char* topic,MqttMessageStruct *LogMessage,int LogResult)
 {
+		int iRet;
 		char msgBuf[256] = {0};
 		DevInfo DevInfobuff = {0};
-		MqttMessageStruct Messagebuf = {0};
-		MqttMessageStruct Messagebuf1 = {0};
-		
-		
+		MqttMessageStruct Messagebuf;
+		MqttMessageStruct Messagebuf1;
+		ParseMqttcmdStruct parsebuf;
+		int ilen = 0;
 
-		Messagebuf.cBegin = 0x41;
-		Messagebuf.iMessageID = 123456;
-		Messagebuf.iFunctionCode = 10001;
-
-		if(ReadDevInfo(&DevInfobuff) != 0)
+		if(LogMessage == NULL)
 		{
 				return -1;
 		}
-		memcpy(Messagebuf.deviceNO,DevInfobuff.cDeviceId,strlen(DevInfobuff.cDeviceId)+1);
+		Messagebuf.cBegin = LogMessage->cBegin;
+		Messagebuf.iMessageID = LogMessage->iMessageID;
+		Messagebuf.iFunctionCode = LogMessage->iFunctionCode;
+		memcpy(Messagebuf.deviceNO,LogMessage->deviceNO,strlen(LogMessage->deviceNO)+1);		
+		Messagebuf.uiTimeStamp =LogMessage->uiTimeStamp;
 		
-		
-		Messagebuf.uiTimeStamp =0;//TODO
-		
-		Messagebuf.cTotalPackagesNum = 1;
-		Messagebuf.cCurrentPackageNum = 1;
-		
-		RequestJsonData(LOGON,Messagebuf.cJsonMessage ,0);
+		Messagebuf.cTotalPackagesNum = LogMessage->cTotalPackagesNum;
+		Messagebuf.cCurrentPackageNum = LogMessage->cCurrentPackageNum;
+		memcpy(Messagebuf.cJsonMessage,LogMessage->cJsonMessage,strlen(LogMessage->cJsonMessage)+1);
 		Messagebuf.CRC16 = 0;
 		
-		//MqttMessageStruct  Messagebuf = {'A',12345678,10001,"Y0125430001",0x12345678,10,1,"{\"deviceNO\":\"Y0125430000\"}",0};
-	
-		MessageOrderToMQTT(&Messagebuf,msgBuf);
-//		Parse_Message_From_Server(msgBuf,128,&Messagebuf1);
-//		printf(" cBegin=%x  \r\n iMessageID=%d \r\n iFunctionCode = %d\r\n deviceNO = %s\r\n uiTimeStamp= %d\r\n cTotalPackagesNum = %d\r\n  cCurrentPackageNum = %d\r\n cJsonMessage = %s\r\n CRC16main = %d\r\n",
-//													 Messagebuf1.cBegin,\
-//													 Messagebuf1.iMessageID,\
-//													 Messagebuf1.iFunctionCode,\
-//													 Messagebuf1.deviceNO,\
-//													 Messagebuf1.uiTimeStamp,\
-//													 Messagebuf1.cTotalPackagesNum,\
-//													 Messagebuf1.cCurrentPackageNum,\
-//													 Messagebuf1.cJsonMessage,\
-//													 Messagebuf1.CRC16);
-	//	MessageOrderToMQTT(&Messagebuf,msgBuf);
-//		snprintf(msgBuf,sizeof(msgBuf),"{\"deviceNO\":\"Y0125430000\"}");	
-		printf("开始发送数据报文\r\n");
-		PublishMsg(topic,msgBuf);
 
+	  printf("开始发送数据报文 len0= %d Messagebuf.cBegin = %x\r\n",ilen,Messagebuf.cBegin);
+		MessageOrderToMQTT(&Messagebuf,msgBuf,&ilen);
+
+		printf("开始发送数据报文  ilen= %d\r\n",ilen);
+		PublishMsg2(topic,msgBuf,ilen);
+		
+		iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
+		if (iRet >= 0)
+		{	
+			
+				Parse_Message_From_Server((char*)mqttRecv,sizeof(mqttRecv),&Messagebuf1);
+				if(strncmp(Messagebuf1.deviceNO,Messagebuf.deviceNO,strlen(Messagebuf.deviceNO)) == 0 || Messagebuf1.iFunctionCode == Messagebuf.iFunctionCode)
+				{
+						Parse_Mqttcmd((uint8_t*)Messagebuf1.cJsonMessage,Messagebuf1.iFunctionCode,&parsebuf);
+						LogResult = parsebuf.LogResult;
+				}
+				return 0;		
+		}
 }
 
 
@@ -247,7 +261,29 @@ void Reset_4G_Device(void)
 		GPIO_WriteBit(GPIOC, GPIO_Pin_0,Bit_SET);
 }
 
-
+//处理接收到的报文
+int Processing_Message(char*Message,int len)
+{
+	MqttMessageStruct MessageBuff;
+	
+	if(Message == NULL)
+	{
+		return -1;
+	
+	}
+	
+	Parse_Message_From_Server(Message,len,&MessageBuff);
+	
+	if(MessageBuff.cBegin == 0x41)
+	{
+		
+	
+	
+	}
+	
+	
+	
+}	
 
 
 
