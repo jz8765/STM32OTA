@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include "string.h"
 #include "config.h"
+#include "transport.h"
+#include "MQTTPacket.h"
 
 extern unsigned char mqttRecv[512];
 
@@ -36,6 +38,9 @@ extern unsigned char mqttRecv[512];
 #define RESPOND_GET_DATA_BY_POLLING    21001          //数据轮询
 
 
+#define SBUDEVNUM 10     //从设备个数
+
+
 
 
 //typedef struct{
@@ -49,10 +54,13 @@ typedef struct{
 		uint8_t swstate;
 	  char MQTTServer[ADDR_LEN];
 	  int  MQTTPort;
-	  char UserName[SEC_INFO_LEN];//用户名
-	  char password[SEC_INFO_LEN];//密码
-		uint8_t itemType;  //调试类型
-	  unsigned char iIsMaster;//主从设备标识 0表示从  1表示主
+	  char UserName[SEC_INFO_LEN];  //用户名
+	  char password[SEC_INFO_LEN];  //密码
+		uint8_t itemType;             //调试类型
+	  unsigned char iIsMaster;      //主从设备标识 0表示从  1表示主
+		unsigned char LogResult;         //登录服务器结果
+		char subdevNO[SBUDEVNUM][16];				//从设备号
+		int interval;								  //数据采集周期（秒）
 		unsigned char Reserved[256];//保留字节，后续扩展用
 }ParseMqttcmdStruct;
 
@@ -74,12 +82,12 @@ typedef struct{
 
 
 
-int8_t RequestJsonData(int Function_Code,char *pRequestJson,int iSlavenum);//构建jSON字符串，变送器发送请求信息到MQTT服务器或在局域网发送给从设备。
+int8_t RequestJsonData(int Function_Code,char *pRequestJson);//构建jSON字符串，变送器发送请求信息到MQTT服务器或在局域网发送给从设备。
 int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff);//变送器发送回复信息
 
 int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebuf);//解析MQTT协议
 
-int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder);//拼接报文
+int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int* pMessageLen);//拼接报文
 int Parse_Message_From_Server(char* MessageFromServer,int MessageLen,MqttMessageStruct*ParseMessageBuff);//解析服务器下发的报文
 
 unsigned short CRC16(unsigned char *data,unsigned short length);

@@ -34,11 +34,11 @@
 /*
 参数：Function_Code:功能码
       pRequestJson：经过处理后的发送请求JSON协议
-			iSlavenum:对于11001功能码，用来选择哪个从机
+//			iSlavenum:对于11001功能码，用来选择哪个从机
 返回值：0成功  -1失败
 
 */
-int8_t RequestJsonData(int Function_Code,char *pRequestJson,int iSlavenum)
+int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
  {
 			int i = 0;
 		  int tmp = 0;
@@ -252,6 +252,8 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 		ParseMqttcmdStruct MqttCmdBuff;
 		SwitchingStruct Switch_CmdBuff;
 		MqttMessageStruct  MessageBuff;
+		int LogResult = -1;
+		int iRet;
 		
 		
 		len = strlen((const char*)JsonData);
@@ -277,15 +279,33 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 							if(strcmp(DevInfobuff.cDeviceId,MqttCmdBuff.deviceNO) == 0)
 							{
 									//设备收到通知后，重新登录，获取配置信息
-									LoginOnServer((char*)"demo/testMq4Iot");				
-									//解析报文
-									Parse_Message_From_Server((char*)mqttRecv,sizeof(mqttRecv),&MessageBuff);	
-									if(MessageBuff.iFunctionCode == 10002 )
-									{
-										//设置参数
-										//TODO
+								 	MessageBuff.cBegin = 0x41;
+									MessageBuff.iMessageID = 1;
+									MessageBuff.iFunctionCode = LOGON;
+									memcpy(MessageBuff.deviceNO,DevInfobuff.cDeviceId,strlen(DevInfobuff.cDeviceId)+1);		
+									MessageBuff.uiTimeStamp =0;//TODO 实现RTC时间
 									
+									MessageBuff.cTotalPackagesNum = 1;
+									MessageBuff.cCurrentPackageNum = 1;
+									RequestJsonData(LOGON,cBuff);
+									memcpy(MessageBuff.cJsonMessage,cBuff,strlen(cBuff)+1);
+									MessageBuff.CRC16 = 0;
+								  LoginOnServer((char*)"demo/testMq4Iot",&MessageBuff,LogResult);
+									
+									iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
+									if (iRet >= 0)
+									{
+									//解析报文
+											Parse_Message_From_Server((char*)mqttRecv,sizeof(mqttRecv),&MessageBuff);	
+											if(MessageBuff.iFunctionCode == RESPOND_CONFIGURATION_CHANGE )
+											{
+												//设置参数,具体参数以实际为准
+												//TODO
+											
+											}
+										
 									}
+
 		
 									//回复结果1
 									if(!cJSON_AddNumberToObject(pResult,"result",1))
@@ -636,7 +656,14 @@ int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebu
  {								
 			int code = Function_Code;
 	    size_t length = 0;
+			int array_size = 0;
+			int i;
 
+			if(parsebuf == NULL)
+			{
+					return -1;
+			
+			}
 	 
 			const char *json_start =  strstr((char*)data,"{");
 			if(json_start == NULL)
@@ -665,7 +692,8 @@ int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebu
 					return -1;
 			
 			}
-			cJSON *pName = cJSON_GetObjectItemCaseSensitive(root,"deviceNO");		
+			cJSON *pName = cJSON_GetObjectItemCaseSensitive(root,"deviceNO");
+
 			
 				switch(code){			
 						case CONFIGURATION_CHANGE:
@@ -806,6 +834,72 @@ int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebu
 
 
 									break;
+						case RESPOND_LOGON:
+						case RESPOND_DATA_REPORT:
+						case RESPOND_HEARTBEAT:
+									parsebuf->LogResult = 0;
+									cJSON *pResult = cJSON_GetObjectItemCaseSensitive(root,"result");
+								  if(pResult != NULL && cJSON_IsNumber(pResult))
+								  {
+											parsebuf->LogResult = pResult->valueint;
+											printf("result = %d \r\n",parsebuf->LogResult);
+									
+									}
+									else
+									{
+											goto errflg;
+											 
+									}						
+						
+						
+									break;
+						case RESPOND_GET_DEVICE_INFO:
+								 if(pName && cJSON_IsString(pName) && (pName->valuestring != NULL))
+								 {
+											length = strlen(pName->valuestring);
+											strncpy(parsebuf->deviceNO,pName->valuestring,length+1); 		
+											printf("RESPOND_GET_DEVICE_INFO 210010:%s \r\n",parsebuf->deviceNO);
+									 
+									    cJSON *pInterval = cJSON_GetObjectItemCaseSensitive(root,"interval");
+											if(pInterval != NULL && cJSON_IsNumber(pInterval))
+											{
+													parsebuf->interval = pInterval->valueint;										
+											}
+											
+											cJSON *pSubdev = cJSON_GetObjectItemCaseSensitive(root,"subdev");
+											if(pSubdev != NULL && cJSON_IsArray(pSubdev))
+											{
+													array_size = cJSON_GetArraySize(pSubdev);
+													if(array_size > SBUDEVNUM)
+													{
+															array_size = SBUDEVNUM;
+													}
+												  for(i = 0; i < array_size; i++)
+													{
+														 cJSON* item =  cJSON_GetArrayItem(pSubdev,i);
+														 cJSON* deviceNO = cJSON_GetObjectItemCaseSensitive(item,"deviceNO");
+														 if(!deviceNO)
+														 {
+																goto errflg;
+														 }
+														 memcpy(parsebuf->subdevNO[i],deviceNO->valuestring,strlen(deviceNO->valuestring)+1);
+														 
+													}
+											}
+									 
+									 
+								 }
+								 else
+								 {
+												goto errflg;
+								 }								 
+									
+							
+							
+							
+							
+							
+							
 							default:
 									
 									break;
@@ -905,7 +999,14 @@ int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebu
  
 
  //报文拼接,并填充CRC值
-int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder)
+/*
+功能：拼接报文
+参数：Messagebuf：待拼接报文参数
+			MessageOrder：拼接后的报文
+			MessageLen：拼接后报文长度
+
+*/
+int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int *pMessageLen)
 {
 		char msgBuf[256] = {0};
 		int i = 0;
@@ -917,7 +1018,9 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder)
 		
 		if(Messagebuf == NULL)
 		{
+			  printf("输入报文空\r\n");
 				return -1;
+			
 		
 		}
 			//0x41+ 1+ 功能码+deviceNo+时间戳+总包数+当前包数+json报文+CRC
@@ -934,6 +1037,7 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder)
 		{
 				temp = ((ibuff &(0x000000FF << i*8) )>> i*8);				
 				msgBuf[1+i] = temp;
+				temp =0;
 		}
 //		Int2String(Messagebuf->iMessageID,&msgBuf[2]);
 //		printf("IIID = %d string =  %s  len= %d\r\n",Messagebuf->iMessageID,&msgBuf[2],strlen(&msgBuf[2]));
@@ -941,12 +1045,14 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder)
 			printf("msgbuf[2] = %d\r\n",msgBuf[2]);
 			printf("msgbuf[3] = %d\r\n",msgBuf[3]);
 			printf("msgbuf[4] = %d\r\n",msgBuf[4]);
+
 //		  msgBuf[5] = 0;
 //		  msgBuf[6] = 0;
 //功能码
 			ibuff = 0;
 			temp =0;
 			ibuff = Messagebuf->iFunctionCode;
+		printf("iFunctionCode = %d\r\n",Messagebuf->iFunctionCode);
 			for(i =0;i< 2;i++)
 			{
 				temp = ((ibuff &(0x00FF << i*8)) >> i*8);			
@@ -957,9 +1063,9 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder)
 			
 //存储设备ID   12字节 7-18  
 			
-			memcpy(&msgBuf[7],Messagebuf->deviceNO,strlen(Messagebuf ->deviceNO));		
+			memcpy(&msgBuf[7],Messagebuf->deviceNO,strlen(Messagebuf ->deviceNO));			
 			msgBuf[7+strlen(Messagebuf ->deviceNO)] = '\0';
-			printf("ID = %s\r\n",&msgBuf[7+strlen(Messagebuf ->deviceNO)]);
+			printf("ID = %s \r\n",&msgBuf[7]);
 			
 //时间戳
 			addr += (7+strlen(Messagebuf ->deviceNO)+1);
@@ -990,7 +1096,7 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder)
 			if(Messagebuf->iFunctionCode / 10000 == 1) //请求指令
 			{
 				printf("Messagebuf->iFunctionCode = %d\r\n",Messagebuf->iFunctionCode);
-				RequestJsonData(Messagebuf->iFunctionCode,buff,0);
+				RequestJsonData(Messagebuf->iFunctionCode,buff);
 				temp = strlen(buff);
 				memcpy(&msgBuf[addr],buff,temp);
 				msgBuf[addr+temp] = '\0';
@@ -1009,7 +1115,7 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder)
 			}
 //CRC16
 			
-			addr += temp+1;
+			addr += (temp+1);
 			ibuff = CRC16((unsigned char*)msgBuf,addr);
 			printf("CRC16CRC16 = %d\r\n",ibuff);
 			for(i =0;i< 2;i++)
@@ -1017,8 +1123,9 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder)
 				temp = ((ibuff &(0x00FF << i*8)) >> i*8);			
 				msgBuf[addr+i] = temp;	
 			}
-			
 			memcpy(MessageOrder,msgBuf,addr+2);
+			*pMessageLen = addr+2;
+			printf("MessageLen!!!! = %d\r\n",*pMessageLen);
 			return 0;
 
 }
@@ -1034,7 +1141,7 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder)
 */
 int Parse_Message_From_Server(char* MessageFromServer,int MessageLen,MqttMessageStruct*ParseMessageBuff)
 {
-		char buff[125] = {0};
+		char buff[512] = {0};
 		int i = 0;
 		int addr = 0;
 		
@@ -1132,6 +1239,7 @@ void Host_Device_Request_Data(char * pDeviceNO,int len)
 	*/
 	MqttMessageStruct Messagebuf;
 	char MessageOrder[120] = {0};
+	int MessageLen =0;
 	
 	Messagebuf.cBegin = 0x41;
 	Messagebuf.iMessageID = 1;
@@ -1143,7 +1251,7 @@ void Host_Device_Request_Data(char * pDeviceNO,int len)
 	memcpy(&Messagebuf.cJsonMessage,pDeviceNO,len+1); 
 	Messagebuf.CRC16 = 0;
 	
-	MessageOrderToMQTT(&Messagebuf,MessageOrder);//
+	MessageOrderToMQTT(&Messagebuf,MessageOrder,&MessageLen);//
 	
 	SendDataToLora(MessageOrder);
 	SendDataToLora("\r\n");
@@ -1197,6 +1305,7 @@ int Slave_Device_Response_Data(void)
 		char buff[20];
 		SwitchingStruct Switchbuf;
 		MqttMessageStruct Messagebuf;
+		int MessageLen =0;
 		
 			Messagebuf.cBegin = 0x41;
 			Messagebuf.iMessageID = 1;
@@ -1245,7 +1354,7 @@ int Slave_Device_Response_Data(void)
 			cJSON_Delete(pTOP);
 			
 			memset(messagebuf,0,sizeof(messagebuf));
-      MessageOrderToMQTT(&Messagebuf,messagebuf);
+      MessageOrderToMQTT(&Messagebuf,messagebuf,&MessageLen);
 			
 			SendDataToLora(messagebuf);
 
