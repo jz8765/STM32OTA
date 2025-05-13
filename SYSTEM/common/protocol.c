@@ -11,6 +11,7 @@
 #include "lora.h"
 #include "switching.h"
 #include "ds18b20.h"
+#include "myrtc.h"
 
 
 
@@ -1240,6 +1241,7 @@ void Host_Device_Request_Data(char * pDeviceNO,int len)
 	MqttMessageStruct Messagebuf;
 	char MessageOrder[120] = {0};
 	int MessageLen =0;
+	myrtc_struct myrtc_time;
 	
 	Messagebuf.cBegin = 0x41;
 	Messagebuf.iMessageID = 1;
@@ -1249,9 +1251,13 @@ void Host_Device_Request_Data(char * pDeviceNO,int len)
 	Messagebuf.cTotalPackagesNum =1;
 	Messagebuf.cCurrentPackageNum=1;
 	memcpy(&Messagebuf.cJsonMessage,pDeviceNO,len+1); 
+	
+	
+	MyRTC_ReadTime(&myrtc_time);
+	Messagebuf.uiTimeStamp = myrtc_time.rtc_time_stamp;
 	Messagebuf.CRC16 = 0;
 	
-	MessageOrderToMQTT(&Messagebuf,MessageOrder,&MessageLen);//
+	MessageOrderToMQTT(&Messagebuf,MessageOrder,&MessageLen);
 	
 	SendDataToLora(MessageOrder);
 	SendDataToLora("\r\n");
@@ -1306,6 +1312,7 @@ int Slave_Device_Response_Data(void)
 		SwitchingStruct Switchbuf;
 		MqttMessageStruct Messagebuf;
 		int MessageLen =0;
+		myrtc_struct myrtc_time;
 		
 			Messagebuf.cBegin = 0x41;
 			Messagebuf.iMessageID = 1;
@@ -1354,6 +1361,9 @@ int Slave_Device_Response_Data(void)
 			cJSON_Delete(pTOP);
 			
 			memset(messagebuf,0,sizeof(messagebuf));
+			
+			MyRTC_ReadTime(&myrtc_time);
+			Messagebuf.uiTimeStamp = myrtc_time.rtc_time_stamp;
       MessageOrderToMQTT(&Messagebuf,messagebuf,&MessageLen);
 			
 			SendDataToLora(messagebuf);

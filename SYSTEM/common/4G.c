@@ -7,6 +7,8 @@
 #include "MQTTPacket.h"
 #include "protocol.h"
 #include "transport.h"
+#include "myrtc.h"
+
 
 extern int transport_sendPacketBuffer(/*int sock, */unsigned char* buf, int buflen);
 extern uint8_t Uart3Txbuf[UART3_BUFF_LEN];//发送缓冲
@@ -209,6 +211,8 @@ int LoginOnServer(char* topic,MqttMessageStruct *LogMessage,int LogResult)
 		MqttMessageStruct Messagebuf1;
 		ParseMqttcmdStruct parsebuf;
 		int ilen = 0;
+		myrtc_struct myrtc_time;
+		
 
 		if(LogMessage == NULL)
 		{
@@ -225,11 +229,13 @@ int LoginOnServer(char* topic,MqttMessageStruct *LogMessage,int LogResult)
 		memcpy(Messagebuf.cJsonMessage,LogMessage->cJsonMessage,strlen(LogMessage->cJsonMessage)+1);
 		Messagebuf.CRC16 = 0;
 		
+		
+		MyRTC_ReadTime(&myrtc_time);
+		Messagebuf.uiTimeStamp = myrtc_time.rtc_time_stamp;
 
-	  printf("开始发送数据报文 len0= %d Messagebuf.cBegin = %x\r\n",ilen,Messagebuf.cBegin);
 		MessageOrderToMQTT(&Messagebuf,msgBuf,&ilen);
 
-		printf("开始发送数据报文  ilen= %d\r\n",ilen);
+
 		PublishMsg2(topic,msgBuf,ilen);
 		
 		iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
