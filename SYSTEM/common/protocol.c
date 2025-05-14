@@ -16,7 +16,7 @@
 
 
 // MqttMessageStruct MqttMessagebuf;
-
+extern char cMyTopic[64];
 
 /*
 {Ê¾Àý
@@ -291,7 +291,7 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 									RequestJsonData(LOGON,cBuff);
 									memcpy(MessageBuff.cJsonMessage,cBuff,strlen(cBuff)+1);
 									MessageBuff.CRC16 = 0;
-								  LoginOnServer((char*)"demo/testMq4Iot",&MessageBuff,LogResult);
+								  LoginOnServer(cMyTopic,&MessageBuff,&LogResult);
 									
 									iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
 									if (iRet >= 0)
@@ -838,12 +838,12 @@ int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebu
 						case RESPOND_LOGON:
 						case RESPOND_DATA_REPORT:
 						case RESPOND_HEARTBEAT:
-									parsebuf->LogResult = 0;
+									parsebuf->Result = 0;
 									cJSON *pResult = cJSON_GetObjectItemCaseSensitive(root,"result");
 								  if(pResult != NULL && cJSON_IsNumber(pResult))
 								  {
-											parsebuf->LogResult = pResult->valueint;
-											printf("result = %d \r\n",parsebuf->LogResult);
+											parsebuf->Result = pResult->valueint;
+											printf("result = %d \r\n",parsebuf->Result);
 									
 									}
 									else
@@ -861,6 +861,11 @@ int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebu
 											strncpy(parsebuf->deviceNO,pName->valuestring,length+1); 		
 											printf("RESPOND_GET_DEVICE_INFO 210010:%s \r\n",parsebuf->deviceNO);
 									 
+										  cJSON *pResult = cJSON_GetObjectItemCaseSensitive(root,"result");
+											if(pResult != NULL && cJSON_IsNumber(pResult))
+											{
+													parsebuf->Result = pResult->valueint;										
+											}								 
 									    cJSON *pInterval = cJSON_GetObjectItemCaseSensitive(root,"interval");
 											if(pInterval != NULL && cJSON_IsNumber(pInterval))
 											{

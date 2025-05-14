@@ -12,10 +12,10 @@ int PublishMsg(char* topic, char* msg);
 int PublishMsg2(char* topic, char* msg,int len);
 int PublishLiquidInfo(float val, char* topic);
 
-int LoginOnServer(char* topic,MqttMessageStruct *LogMessage,int LogResult);
+int LoginOnServer(char* topic,MqttMessageStruct *LogMessage,int *pLogResult);
 void Open_4G_Device(void);
 void Reset_4G_Device(void);
-
+int Send_HeartBeat(char* topic,int *pHeardBeatResult);
 
 
 

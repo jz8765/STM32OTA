@@ -9,7 +9,7 @@
 #include "MQTTPacket.h"
 
 extern unsigned char mqttRecv[512];
-
+#define MESSAGEHEAD            0x41
 
 //请求功能码
 #define LOGON                  10001          //设备登录
@@ -58,7 +58,7 @@ typedef struct{
 	  char password[SEC_INFO_LEN];  //密码
 		uint8_t itemType;             //调试类型
 	  unsigned char iIsMaster;      //主从设备标识 0表示从  1表示主
-		unsigned char LogResult;         //登录服务器结果
+		unsigned char Result;         //服务器反馈结果
 		char subdevNO[SBUDEVNUM][16];				//从设备号
 		int interval;								  //数据采集周期（秒）
 		unsigned char Reserved[256];//保留字节，后续扩展用

@@ -11,6 +11,7 @@
 #define SLAVEDEVICE  0
 
 
+
 extern uint8_t gFlagMaster;
 
 //24C08 ´æ´¢²ÎÊýµØÖ·
