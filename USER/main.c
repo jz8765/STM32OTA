@@ -38,6 +38,7 @@ extern int MQTTSerialize_publish(unsigned char* buf, int buflen, unsigned char d
 		MQTTString topicName, unsigned char* payload, int payloadlen);
 //主函数，采用外部8M晶振，72M系统主频，可以在void SetSysClock(void)函数中选择主频率设置
 unsigned char mqttRecv[512] = {0};
+char cMyTopic[64]= "demo/testMq4Iot";
 
 int main(void)
  {	
