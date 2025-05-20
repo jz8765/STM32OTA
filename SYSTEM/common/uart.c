@@ -4,7 +4,7 @@
 #include "stdio.h"
 #include "stdarg.h"
 #include "uart.h"
-
+#include "protocol.h"
 
 volatile uint8_t UartRxData;
 uint8_t Uart3Txbuf[UART3_BUFF_LEN]={0};//发送缓冲
@@ -213,9 +213,9 @@ void _sys_exit(int x)
 //printf的输出，指向fputc，由fputc输出到串口  
 //这里使用串口1(USART1)输出printf信息  
 int fputc(int ch, FILE *f)
-{        
-    while((USART1->SR&0X40)==0);//循环发送,直到发送完毕   
-    USART1->DR = (u8) ch; 
+{   
+		while((USART1->SR&0X40)==0);//循环发送,直到发送完毕   
+		USART1->DR = (u8) ch; 
     return ch;
 }  
 #endif
@@ -226,17 +226,51 @@ void _ttywrch(int ch)
 
 }
 
+unsigned char uart1_buff[UART1_BUFF_LEN];
 
 //串口1在1字节接收完成回调函数，中断服务程序USART1_IRQHandler
 void HAL_UART1_RxCpltCallback(void)
 {
 		//buff = USART_ReceiveData(USART1);//数据写入缓冲区
+		//unsigned char rcv = USART_ReceiveData(USART1);
+		//printf("recv:%c\r\n",rcv);
+		uart1_buff[g_uart1_recv_len] = USART_ReceiveData(USART1);
 		g_uart1_recv_len ++;
-		if(g_uart1_recv_len>=512)//缓冲区是512字节，如果存满，归零
-		{
-			g_uart1_recv_len=0;
-		}
 		USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);//接收中断打开
+}
+
+//定时执行，判断接收是否完全
+int g_cnt = 0;
+int g_last_recv_len = 0;
+int g_clear_cnt = 0;
+void UART1_RecvDealwith(void)
+{
+	if (g_cnt++ % 1000 == 0)
+	{
+		//
+		if (g_uart1_recv_len > g_last_recv_len)
+		{
+			g_last_recv_len = g_uart1_recv_len;
+			//printf("uart1 dealwith recvLen:%d.\r\n",g_uart1_recv_len);
+			g_clear_cnt = 0;
+		}
+		else
+		{
+			g_clear_cnt++;
+			if (g_clear_cnt > 10)
+			{
+				g_uart1_recv_len = 0;
+				g_last_recv_len = 0;
+			}
+		}
+		if ((g_uart1_recv_len > 0) && (IsCompleted(uart1_buff,g_uart1_recv_len)))
+		{
+			//printf("Recv complete.\n");
+			g_uart1_recv_len = 0;
+			ParseProductProtocol(uart1_buff,g_uart1_recv_len);
+		}
+	}
+	
 }
 
 void uart1_init(u32 bound){

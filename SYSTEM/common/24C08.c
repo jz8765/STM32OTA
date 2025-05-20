@@ -52,6 +52,18 @@ void IIC_SendStart(void)
 		//可以加入超时退出机制		
   }
 }
+
+void delayms(int ms)
+{
+	int i=0;
+	int j=0;
+	for(i=0; i<ms; i++)
+	{
+		for(j=0; j<6000; j++)
+			;
+	}
+}
+
 /*
 函数功能: 停止信号
 当时钟线为高电平的时候，数据线由低电平变为高电平的过程
@@ -59,7 +71,8 @@ void IIC_SendStart(void)
 void IIC_SendStop(void)
 {
 	I2C_GenerateSTOP(I2C2,ENABLE);
-	delay_ms(5);
+	delayms(5);
+	
 }
 
 
@@ -136,7 +149,7 @@ void AT24C08_WriteOneByte(u16 addr,u8 data)
 	IIC_SendOneByte(addr); //数据存放的地址
 	IIC_SendOneByte(data); //发送将要存放的数据
 	IIC_SendStop(); //停止信号
-	delay_ms(10); //等待写
+	delayms(10); //等待写
 }
 /*
 函数功能: 读一个字节
@@ -219,7 +232,7 @@ void AT24C08_PageWrite(u16 addr,u16 len,u8 *buffer)
 	IIC_SendOneByte(buffer[i]); //发送将要存放的数据
 	}
 	IIC_SendStop(); //停止信号
-	delay_ms(10); //等待写
+	delayms(10); //等待写
 	
 }
 /*

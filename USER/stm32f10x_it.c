@@ -26,6 +26,7 @@
 
 extern void TimingDelay_Decrement(void);//Systick 时间计数，1ms调用一次
 extern void UART3_RecvDealwith(void);
+extern void UART1_RecvDealwith(void);
 extern void HAL_UART3_RxCpltCallback(void);
 extern void HAL_UART1_RxCpltCallback(void);
 extern void HAL_UART2_RxCpltCallback(void);
@@ -84,6 +85,7 @@ void SysTick_Handler(void)
 {
 	TimingDelay_Decrement();
 	UART3_RecvDealwith();//1ms调用查询一次是否有新数据
+	UART1_RecvDealwith();
 }
 
 void USART3_IRQHandler(void)

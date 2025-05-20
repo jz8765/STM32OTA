@@ -16,10 +16,11 @@ void usart3_init(void);
 int usart3_send(unsigned char* pBuff, int iLen);
 char* usart3_recv(int timeout, char* expStr);
 
-
+#define UART1_BUFF_LEN 1024
 void HAL_UART1_RxCpltCallback(void);
 void uart1_init(u32 bound);
 void HAL_UART2_RxCpltCallback(void);
 void uart2_init(u32 baud);
+void UART1_RecvDealwith(void);
 
 #endif

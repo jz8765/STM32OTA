@@ -78,9 +78,17 @@ typedef struct{
 	unsigned short CRC16;           //校验值
 }MqttMessageStruct;
 
-
-
-
+#pragma pack (1)
+typedef struct head {
+	unsigned char A;
+	int iMsgId;
+	short iCmd;
+	char devID[12];
+	int iTimeStamp;
+	unsigned char cTotal;
+	unsigned char cCurr;
+}CmdHead;
+#pragma pack ()
 
 int8_t RequestJsonData(int Function_Code,char *pRequestJson);//构建jSON字符串，变送器发送请求信息到MQTT服务器或在局域网发送给从设备。
 int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff);//变送器发送回复信息
@@ -110,9 +118,13 @@ int Host_Device_Get_SlaveData(MqttMessageStruct*ParseMessageBuff);
  */
 int Slave_Device_Response_Data(void);
 
- 
+unsigned short CRC16(unsigned char *data,unsigned short length);
 
+//判断接收到的协议数据是否完全
+int IsCompleted(unsigned char* pBuff, int iLen);
 
+//产线相关协议处理
+int ParseProductProtocol(unsigned char* pBuff, int iLen);
 
 
 #endif

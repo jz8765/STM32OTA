@@ -12,6 +12,37 @@
 #include "switching.h"
 #include "ds18b20.h"
 #include "myrtc.h"
+int IsCompleted(unsigned char* pBuff, int iLen)
+{
+	int iResult = 0;
+	int i = 0;
+	short crc = 0;
+	short crc1 = 0;
+	if (pBuff[0] != 'A')
+	{
+		//printf("%s:%d error:No head byte.\n",__func__,__LINE__);
+		return 0;//报文头不对
+	}
+	for (i = sizeof(CmdHead); i < iLen; i++)
+	{
+		if (pBuff[i] == 0)
+		{
+			break;
+		}
+	}
+	memcpy(&crc, pBuff + i+1,sizeof(crc));
+	crc1 = CRC16(pBuff, i+1);
+	if (crc == crc1) 
+	{
+		return 1;
+	}
+	else
+	{
+		//printf("%s:%d error:crc error.\n", __func__, __LINE__);
+		return 0;
+	}
+}
+
 
 
 
@@ -1377,11 +1408,208 @@ int Slave_Device_Response_Data(void)
 		
 		return 0;
 }
- 
- 
+
+int Parse10011(char* pJosn)
+{
+	cJSON *root = NULL;
+	cJSON *pValue = NULL;
+	int iResult = 1;
+	root = cJSON_Parse((const char*)pJosn);
+	if (root)
+	{
+		pValue = cJSON_GetObjectItemCaseSensitive(root,"range");
+		if(pValue && cJSON_IsNumber(pValue))
+		{
+			printf("range:%d\r\n",pValue->valueint);
+		}
+		else
+		{
+			printf("error:%s:%d\r\n",__func__,__LINE__);
+		}
+		printf("Cmd10011 result:%d\r\n",iResult);
+	}
+}
+/*从json中提取字符串*/
+int PickStringFromJson(char* src, char* name, char* dst, int iLen)
+{
+	int i = 0;
+	int iState = 0;
+	int iStart=-1, iEnd = -1;
+	char *p = NULL;
+	if ((src == NULL) || (name == NULL) || (dst == NULL))
+	{
+		return -1;
+	}
+	p = strstr(src, name);
+	if (p)
+	{
+		for (i = p-src; i < strlen(src); i++)
+		{
+			if (src[i] == ':')
+			{
+				iState = 1;
+			}
+			if ((iState == 1) && (src[i] == '"'))
+			{
+				iState = 2;
+				iStart = i;
+				continue;
+			}
+			if ((iState == 2) && (src[i] == '"'))
+			{
+				iEnd = i;
+				break;
+			}
+		}
+		if (iStart >= 0 && iEnd >= 0)
+		{
+			memset(dst,0,iLen);
+			memcpy(dst, src + iStart+1, iEnd - iStart-1);
+		}
+	}
+	return iEnd-iStart;
+}
+
+/*从json中提取数字*/
+int PickNumFromJson(char* src, char* name, int* result)
+{
+	int i = 0;
+	int iState = 0;
+	int iStart = -1, iEnd = -1;
+	char tmp[8] = {0};
+	char *p = NULL;
+	if ((src == NULL) || (name == NULL) || (result == NULL))
+	{
+		return -1;
+	}
+	p = strstr(src, name);
+	if (p)
+	{
+		for (i = p - src; i < strlen(src); i++)
+		{
+			if (src[i] == ':')
+			{
+				iState = 1;
+				iStart = i;
+			}
+			if ((iState == 1) && (src[i] == ',' || src[i] == '}'))
+			{
+				iEnd = i;
+				break;
+			}
+		}
+		if (iStart >= 0 && iEnd >= 0)
+		{
+			memcpy(tmp, src + iStart + 1, iEnd - iStart - 1);
+			*result = atoi(tmp);
+		}
+	}
+	return iEnd - iStart;
+}
+int Parse10006(char* pJson)
+{
+	//cJSON *root = NULL;
+	//cJSON *pValue = NULL;
+	char stringVal[64] = {0};
+	int intVal = 0;
+	int iResult = 0;
+	DevInfo devInfo = {0};
+	MQTTCfg mqttCfg = {0};
+		
+	PickStringFromJson(pJson,"deviceNO",stringVal, sizeof(stringVal));
+	printf("%s:%d devNo:%s\r\n",__func__,__LINE__,stringVal);
+	printf("%s:%d\r\n",__func__,__LINE__);
+	if (ReadDevInfo(&devInfo) < 0)
+	{
+		printf("%s:%d: ReadDevInfo error.\r\n",__func__,__LINE__);
+		goto leave;
+	}
+	memcpy(devInfo.cDeviceId,stringVal,strlen(stringVal)+1);
+	
+	printf("%s:%d\r\n",__func__,__LINE__);
+	if (ReadServerCfg(&mqttCfg) < 0)
+	{
+		printf("%s:%d ReadServerCfg error.\r\n",__func__,__LINE__);
+		goto leave;
+	}
+	printf("%s:%d\r\n",__func__,__LINE__);
+	memset(stringVal,0,sizeof(stringVal));
+	PickStringFromJson(pJson,"MQTTServer",stringVal, sizeof(stringVal));
+	printf("%s:%d MQTTServer:%s\r\n",__func__,__LINE__,stringVal);
+	strcpy(mqttCfg.ServerAddr,stringVal);
+	
+	PickNumFromJson(pJson,"MQTTPort",&intVal);
+	printf("Port:%d\r\n",intVal);
+	mqttCfg.iPort  = intVal;
+	
+	memset(stringVal,0,sizeof(stringVal));
+	PickStringFromJson(pJson,"password",stringVal, sizeof(stringVal));
+	printf("Password:%s\r\n",stringVal);
+	strcpy(mqttCfg.PassWord,stringVal);
+	
+	memset(stringVal,0,sizeof(stringVal));
+	PickStringFromJson(pJson,"UserName",stringVal, sizeof(stringVal));
+	printf("UserName:%s\r\n",stringVal);
+	strcpy(mqttCfg.UserName,stringVal);
+
+	memset(stringVal,0,sizeof(stringVal));
+	PickStringFromJson(pJson,"servertopic",stringVal, sizeof(stringVal));
+	printf("servertopic:%s\r\n",stringVal);
+	strcpy(mqttCfg.ServerTopic,stringVal);
+	
+	memset(stringVal,0,sizeof(stringVal));
+	PickStringFromJson(pJson,"mqttGroup",stringVal, sizeof(stringVal));
+	printf("mqttGroup:%s\r\n",stringVal);
+	strcpy(mqttCfg.MqttGroup,stringVal);
+	
+	PickNumFromJson(pJson,"interval",&intVal);
+	printf("interval:%d\r\n",intVal);
+	
+	devInfo.iReportInterval = intVal;
+	
+	if (WriteDevInfo(&devInfo) < 0)
+	{
+		printf("%s:%d: WriteDevInfo error.\r\n",__func__,__LINE__);
+		goto leave;
+	}
+	
+	if (WriteServerCfg(&mqttCfg))
+	{
+		printf("%s:%d: WriteServerCfg error.\r\n",__func__,__LINE__);
+		goto leave;
+	}
+	
+	iResult = 1;
+	
+	
+leave:
+	printf("Cmd10006 result:%d\r\n",iResult);//通过printf返回结果，该行不能注释掉。
+}
 
  
+int ParseProductProtocol(unsigned char* pBuff, int iLen)
+{
+	CmdHead *pHead = (CmdHead*)pBuff;
 
+	//printf("Recv cmd:%d\r\n",pHead->iCmd);
+	
+	switch (pHead->iCmd)
+	{
+		case 10006:
+			//printf("json:%s\r\n",(char*)(pBuff+sizeof(CmdHead)));
+			Parse10006((char*)(pBuff+sizeof(CmdHead)));
+			break;
+		case 10011:
+			Parse10011((char*)(pBuff+sizeof(CmdHead)));
+			break;
+		case 10012:
+			printf("Cmd10012 deviceType:1\r\n");//通过printf返回给调试软件，该行代码不能注释掉。1代表液位变送器
+			break;
+		default:
+			break;
+	}
+	
+}
 
 
 

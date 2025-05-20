@@ -31,7 +31,8 @@ typedef struct{
 	unsigned char iIsMaster; //是否为主设备（有4G+LORA的设备才能成为主设备）可以取值HOSTDEVICE 或SLAVEDEVICE
 	char cSlaveNum;
 	char cSlaveDeviceId[10][16];
-	unsigned char Reserved[95];
+	char cMqttGroup[15]; //第二次扩展：增加mqttGroup
+	unsigned char Reserved[80];
 //	unsigned char Reserved[256];//保留字节，后续扩展用。第一次扩展：对于主机，Reserved第一个字节cSlaveNum存储从设备ID个数，从第二个字节开始的160个字节cSlaveDeviceId，存储10个从机ID。
 }DevInfo;
 
@@ -60,7 +61,9 @@ typedef struct{
 	int iPort;//服务器端口号
 	char UserName[SEC_INFO_LEN];//用户名
 	char PassWord[SEC_INFO_LEN];//密码
-	unsigned char Reserved[256];//保留字节，后续扩展用
+	char ServerTopic[32];
+	char MqttGroup[24];
+	unsigned char Reserved[200];//保留字节，后续扩展用
 }
 MQTTCfg;
 

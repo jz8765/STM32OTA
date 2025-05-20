@@ -52,6 +52,8 @@ int main(void)
 //	unsigned char mqttRecv[512] = {0};
 	int sendInterval = 300;
 	MQTTString topicString = MQTTString_initializer;
+	 
+	MQTTCfg mqttCfg = {0};
 	
 	char temp[64];
 	delay_init();	    	//延时函数初始化,通过Systick中断实现1ms延时功能  
@@ -65,10 +67,16 @@ int main(void)
 	//EEPROM初始化
 	IIC_GPIO_Config_Init();
 	IIC_Init();
-	//delay_ms(100);
-	//AT24C08_WriteOneByte(0,0x33);//0地址写入0x33 
-	bTmp = AT24C08_ReadOneByte(0);
-	 
+	delay_ms(100);
+	//测试程序
+	//AT24C08_WriteOneByte(0,0x67);//0地址写入0x33 
+	//AT24C08_WriteOneByte(1,0x89);//0地址写入0x33 
+	//AT24C08_WriteOneByte(2,0x25);//0地址写入0x33 
+	//bTmp = AT24C08_ReadOneByte(0);
+	//AT24C08_ReadByte(0,3,(unsigned char*)&temp[0]);
+	//printf("Read from eeprom:%x,%x,%x\r\n",temp[0],temp[1],temp[2]);
+	ReadServerCfg(&mqttCfg);
+	printf("MQTTCFG:\r\n addr:%s\r\n port:%d\r\n username:%s\r\n passwd:%s\r\n",mqttCfg.ServerAddr,mqttCfg.iPort,mqttCfg.UserName,mqttCfg.PassWord);
 	//ADC初始化
 	ADC_GPIO_Config_Init();
 	ADC_Config_Init();
