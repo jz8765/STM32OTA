@@ -36,6 +36,7 @@ void delay_ms(__IO uint32_t  nTime)
 
 unsigned long g_Uptime = 0;
 unsigned short g_ms = 0;
+int flag = 0;
 
 //1ms被调用一次
 void TimingDelay_Decrement(void)
@@ -45,6 +46,7 @@ void TimingDelay_Decrement(void)
 	{
 		g_ms = 0;
 		g_Uptime++;
+		flag = 1;
 	}
   if (TimingDelay != 0x00)
   { 
