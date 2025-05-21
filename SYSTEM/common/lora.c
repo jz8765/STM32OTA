@@ -6,7 +6,7 @@
 #include "delay.h"
 #include "config.h"
 #include <stdlib.h>
-
+#include "protocol.h"
 
 extern uint16_t g_uart2_recv_len;
 extern uint8_t g_uart2_buff[128];
@@ -39,7 +39,7 @@ char* SendCmdToLora(char* cmd)
 
 
 //HC-15模块正常工作模式 发送数据
-int SendDataToLora(char *SendData)
+int SendDataToLora(char *SendData,int DateLen)
 {
 	int i = 0;
 	GPIO_SetBits(GPIOC,GPIO_Pin_2); //确保HC-15模块处在正常工作模式 KEY=1
@@ -48,7 +48,7 @@ int SendDataToLora(char *SendData)
 		memset(g_uart2_buff,0,sizeof(g_uart2_buff));
 		g_uart2_recv_len = 0;
 //		printf("send LORA Data:%s\r\n",SendData);
-		for(i=0; i<strlen(SendData);i++)
+		for(i=0; i<DateLen;i++)
 		{
 			USART_SendData(USART2,SendData[i]);
 			while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//发送完成判断

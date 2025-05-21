@@ -16,9 +16,8 @@ int LoginOnServer(char* topic,MqttMessageStruct *LogMessage,int *pLogResult);
 void Open_4G_Device(void);
 void Reset_4G_Device(void);
 int Send_HeartBeat(char* topic,int *pHeardBeatResult);
-
-
-
+int Processing_Message(char* topic);
+int Send_Get_Deviceinfo_Req(char* topic,ParseMqttcmdStruct* pGetInfoResult);
 
 
 

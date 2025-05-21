@@ -267,11 +267,11 @@ float DS18B20_Get_Temp(void)
 			return -1;
 		}
 		printf("CRC = %x \r\n",Temp_CRC(9,buff));
-		for(int i = 0; i < 9; i++)
-		{
-		
-				printf("map[%i] = %x \r\n",i,buff[i]);
-		}
+//		for(int i = 0; i < 9; i++)
+//		{
+//		
+//				printf("map[%i] = %x \r\n",i,buff[i]);
+//		}
 		tplsb = buff[0];
 		tpmsb = buff[1];
 

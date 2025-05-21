@@ -61,7 +61,9 @@ typedef struct{
 		unsigned char Result;         //服务器反馈结果
 		char subdevNO[SBUDEVNUM][16];				//从设备号
 		int interval;								  //数据采集周期（秒）
-		unsigned char Reserved[256];//保留字节，后续扩展用
+	  char deviceType[16];					//设备型号
+		char cTotalSub;								//从设备数量
+		unsigned char Reserved[239];//保留字节，后续扩展用
 }ParseMqttcmdStruct;
 
 
