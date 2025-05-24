@@ -13,6 +13,9 @@
 #include "ds18b20.h"
 #include "myrtc.h"
 #include "wdt.h"
+#include "oled.h"
+
+
 int IsCompleted(unsigned char* pBuff, int iLen)
 {
 	int iResult = 0;
@@ -75,7 +78,13 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
  {
 			int i = 0;
 		  int tmp = 0;
-	    char buf[36] = {0};
+      float fDepthValue = 0;
+	    float fTemp18B20 = 0;
+//	 char buff[] = "{\"deviceNO\":\"Y011253A0001\",\"depth\":\"5.1m\",\"temperature\":20.0,\"swstate\":1}";
+	 
+	 
+	 
+			char buf[36] = {0};
 			cJSON *pTop = NULL;
 			cJSON *pSensorDate = NULL;
 			cJSON *pSensor1 = NULL;
@@ -192,7 +201,7 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 								  FeedDog();	
 									Host_Device_Request_Data(DevInfobuff.cSlaveDeviceId[i],strlen(DevInfobuff.cSlaveDeviceId[i]));//请求从设备数据
 
-								  if(1)//Host_Device_Get_SlaveData(pGetMessageBuff) == 0)//获取从设备数据
+								  if(Host_Device_Get_SlaveData(pGetMessageBuff) == 0)//获取从设备数据
 									{
 									printf("QAWSSSSSSSSSSSSSSSSSS\r\n");
 												cJSON *root = cJSON_Parse(pGetMessageBuff->cJsonMessage);//将JSON字符串转换成JSON结构体	
@@ -205,9 +214,9 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 												cJSON *pName = cJSON_GetObjectItemCaseSensitive(root,"deviceNO");
 												if(pName && cJSON_IsString(pName) && (pName->valuestring != NULL))
 												{
-															if( !cJSON_AddStringToObject(pSensor1,"devicdNO",pName->valuestring))
+															if( !cJSON_AddStringToObject(pSensor1,"deviceNO",pName->valuestring))
 															{
-																			printf("Add pSensor1 devicdNO to JSONobj Err %s\r\n",pName->valuestring);
+																			printf("Add pSensor1 deviceNO to JSONobj Err %s\r\n",pName->valuestring);
 																			cJSON_Delete(root);
 																			cJSON_Delete(pSensor1);	//pSensorDate
 																      cJSON_Delete(pSensorDate);
@@ -271,15 +280,29 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 
 						//主机自身采集的数据
 							Switching_Operate(&switchbuf);
-							sprintf(buf,"%fm",GetLiquidDepth());
+							
+							for(i = 0; i < 10; i++)
+							{
+									fDepthValue = GetLiquidDepth();
+							}	
+							sprintf(buf,"%f",fDepthValue);
+//							printf("深度 = %f\r\n",fDepthValue);
+							
 							pSensor2 = cJSON_CreateObject();  
 							if(pSensor2 == NULL)
 							{
 									return -1;
 							}
-							if( !cJSON_AddStringToObject(pSensor2,"devicdNO",DevInfobuff.cDeviceId) ||
+							for(i = 0; i < 4; i++)
+							{
+									fTemp18B20= DS18B20_Get_Temp();							
+							}
+							OLED_ShowFloatNum(42, 0, fDepthValue, 3, 3,OLED_8X16);
+							OLED_ShowFloatNum(42, 18, fTemp18B20, 3, 3,OLED_8X16);
+							OLED_Update();
+							if( !cJSON_AddStringToObject(pSensor2,"deviceNO",DevInfobuff.cDeviceId) ||
 									!cJSON_AddStringToObject(pSensor2,"depth",buf)						 ||
-									!cJSON_AddNumberToObject(pSensor2,"temperature",DS18B20_Get_Temp())        ||
+									!cJSON_AddNumberToObject(pSensor2,"temperature",fTemp18B20)        ||
 									!cJSON_AddBoolToObject(pSensor2,"swstate",switchbuf.Return_Input_state))
 							{
 											printf("Add pSensor1 data to JSONobj Err \r\n");
@@ -289,7 +312,7 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 							}
 							cJSON_AddItemToArray(pSensorDate,pSensor2); //对象加入到数组
 																			
-							cJSON_AddItemToObject(pTop,"sensorDate",pSensorDate);	
+							cJSON_AddItemToObject(pTop,"sensorData",pSensorDate);	
 			        					
 							break;
 				
@@ -681,7 +704,7 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 											  depthVal = GetLiquidDepth();
 											  Switching_Operate(&Switch_CmdBuff);
 												
-												if(!cJSON_AddStringToObject(data,"devicdNO",DevInfobuff.cDeviceId) ||
+												if(!cJSON_AddStringToObject(data,"deviceNO",DevInfobuff.cDeviceId) ||
 													 !cJSON_AddNumberToObject(data,"depth",depthVal)                 ||  
 													 !cJSON_AddNumberToObject(data,"temperature",DS18B20_Get_Temp())               ||  //添加实际获取温度数据
 													 !cJSON_AddNumberToObject(data,"swstate",Switch_CmdBuff.Return_Input_state))				//添加实际获取开关量
@@ -1180,10 +1203,11 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int *pMe
 //存储设备ID   12字节 7-18  
 			
 			memcpy(&msgBuf[7],Messagebuf->deviceNO,strlen(Messagebuf ->deviceNO));			
-			msgBuf[7+strlen(Messagebuf ->deviceNO)] = '\0';
-//			printf("ID = %s \r\n",&msgBuf[7]);		
+//			msgBuf[7+strlen(Messagebuf ->deviceNO)] = '\0';
+			printf("ID = %s \r\n",&msgBuf[7]);		
 //时间戳
-			addr += (7+strlen(Messagebuf ->deviceNO)+1);
+//			addr += (7+strlen(Messagebuf ->deviceNO)+1);
+			addr += (7+strlen(Messagebuf ->deviceNO));
 			ibuff = Messagebuf->uiTimeStamp;
 			temp =0;
 			for(i =0; i< 4; i++)
@@ -1447,7 +1471,7 @@ int Slave_Device_Response_Data(void)
 				Switching_Operate(&Switchbuf);
 				sprintf(buff,"%fm",GetLiquidDepth());
 				
-				if( !cJSON_AddStringToObject(pTOP,"devicdNO",MssageBuff.deviceNO) ||
+				if( !cJSON_AddStringToObject(pTOP,"deviceNO",MssageBuff.deviceNO) ||
 						!cJSON_AddStringToObject(pTOP,"depth",buff)						 ||
 						!cJSON_AddNumberToObject(pTOP,"temperature",DS18B20_Get_Temp())        ||
 						!cJSON_AddBoolToObject(pTOP,"swstate",Switchbuf.Return_Input_state))
