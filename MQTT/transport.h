@@ -21,3 +21,7 @@ int transport_getdatanb(void *sck, unsigned char* buf, int count);
 int transport_open(char* host, int port);
 int transport_close(int sock);
 int MQTT_Connect(char* clientId, unsigned short keepAliveInterval, unsigned char cleansession, char* username, char* password, char willflag, char* willTopic, char* willMsg);
+int MQTT_Disconnect(void);
+
+
+
