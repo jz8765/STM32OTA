@@ -203,11 +203,35 @@ u8 *buffer 存放读取的数据
 void AT24C08_ReadByte(u16 addr,u16 len,u8 *buffer)
 {
 	u16 i=0;
+	u8 read_device_addr=AT24C08_READ_ADDR; //0xA1
+	u8 write_device_addr=AT24C08_WRITE_ADDR;//0xA0
+	if(addr<256*1) //第一个块
+	{
+	write_device_addr|=0x0<<1;
+	read_device_addr|=0x0<<1;
+	}
+	else if(addr<256*2) //第二个块
+	{
+	write_device_addr|=0x1<<1;
+	read_device_addr|=0x1<<1;
+	}
+	else if(addr<256*3) //第三个块
+	{
+	write_device_addr|=0x2<<1;
+	read_device_addr|=0x2<<1;
+	}
+	else if(addr<256*4) //第四个块
+	{
+	write_device_addr|=0x3<<1;
+	read_device_addr|=0x3<<1;
+	}
+	addr=addr%256; //得到地址范围
+	
 	IIC_SendStart();//起始信号
-	IIC_SendAddr(AT24C08_WRITE_ADDR);//发送设备地址
+	IIC_SendAddr(write_device_addr);//发送设备地址
 	IIC_SendOneByte(addr); //将要读取数据的地址
 	IIC_SendStart();//起始信号
-	IIC_SendAddr(AT24C08_READ_ADDR);//发送设备地址
+	IIC_SendAddr(read_device_addr);//发送设备地址
 	for(i=0;i<len;i++)
 	{
 	buffer[i]=IIC_RecvOneByte();//读取数据
@@ -224,15 +248,38 @@ u8 *buffer 存放读取的数据
 void AT24C08_PageWrite(u16 addr,u16 len,u8 *buffer)
 {
 	u16 i=0;
+		u8 read_device_addr=AT24C08_READ_ADDR; //0xA1
+	u8 write_device_addr=AT24C08_WRITE_ADDR;//0xA0
+	if(addr<256*1) //第一个块
+	{
+	write_device_addr|=0x0<<1;
+	read_device_addr|=0x0<<1;
+	}
+	else if(addr<256*2) //第二个块
+	{
+	write_device_addr|=0x1<<1;
+	read_device_addr|=0x1<<1;
+	}
+	else if(addr<256*3) //第三个块
+	{
+	write_device_addr|=0x2<<1;
+	read_device_addr|=0x2<<1;
+	}
+	else if(addr<256*4) //第四个块
+	{
+	write_device_addr|=0x3<<1;
+	read_device_addr|=0x3<<1;
+	}
+	addr=addr%256; //得到地址范围
 	IIC_SendStart();//起始信号
-	IIC_SendAddr(AT24C08_WRITE_ADDR);//发送设备地址
+	IIC_SendAddr(write_device_addr);//发送设备地址
 	IIC_SendOneByte(addr); //数据存放的地址
 	for(i=0;i<len;i++)
 	{
 	IIC_SendOneByte(buffer[i]); //发送将要存放的数据
 	}
 	IIC_SendStop(); //停止信号
-	delayms(10); //等待写
+//	delayms(10); //等待写
 	
 }
 /*
