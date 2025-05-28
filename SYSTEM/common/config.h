@@ -37,10 +37,10 @@ typedef struct{
 }DevInfo;
 
 typedef struct{
-	int iRange; //量程，单位：cm
+	int iRange; //量程，单位：m
 	int iUpThreshold; //报警上限，单位:cm，超过这个限制，报警
 	int iDownThreshold; //报警下限，单位：cm，低于这个限制，报警
-	unsigned char Reserved[256];//保留字节，后续扩展用
+	unsigned char Reserved[156];//保留字节，后续扩展用
 }LiquidAlarmInfo; 
 
 //HC-15 Lora模块参数
@@ -53,7 +53,7 @@ typedef struct{
 	int Power;										//Lora模块的无线发射功率，范围-6~22dBm 默认值22dBm。22dBm发射功率最大，通信距离最远，-6dBm发射功率最小
 	int Flag;      								//0 表示恢复为出厂默认值，非零为用户设置参数
 	int GroupId[SEC_INFO_LEN]; 		//LORA组ID
-	unsigned char Reserved[256];	//保留字节，后续扩展用
+	unsigned char Reserved[128];	//保留字节，后续扩展用
 }LoraCfg;
 
 typedef struct{
