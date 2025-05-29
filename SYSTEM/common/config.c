@@ -94,6 +94,35 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 				buffer[i+1] = pMqttCfgbuf->PassWord[i];		
 		}	
 		AT24C08_WriteByte(addr, tmp+1,buffer);		
+//写服务器订阅主题
+		addr += sizeof(pMqttCfgbuf->PassWord);
+		tmp = strlen(pMqttCfgbuf->ServerTopic);
+		memset(buffer,0,sizeof(buffer));
+		if(tmp > 31)
+		{
+					return -1;
+		}
+		buffer[0] = tmp;
+		for(i = 0;i < tmp;i++)
+		{
+				buffer[i+1] = pMqttCfgbuf->ServerTopic[i];		
+		}	
+		AT24C08_WriteByte(addr, tmp+1,buffer);	
+//写MQTT组
+		addr += sizeof(pMqttCfgbuf->ServerTopic);
+		tmp = strlen(pMqttCfgbuf->MqttGroup);
+		memset(buffer,0,sizeof(buffer));
+		if(tmp > 23)
+		{
+					return -1;
+		}
+		buffer[0] = tmp;
+		for(i = 0;i < tmp;i++)
+		{
+				buffer[i+1] = pMqttCfgbuf->MqttGroup[i];		
+			
+		}	
+		AT24C08_WriteByte(addr, tmp+1,buffer);	
 
 	
 		return 0;
@@ -114,7 +143,7 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 	  int addr = 0;
 	  int tmp =0;
 		u8 Serverbuf[ADDR_LEN] = {0};
-	  u8 buffer[256] = {0};
+	  u8 buffer[16] = {0};
 
 	
 		MQTTCfg* pMqttCfgbuf = pMqttCfg;
@@ -123,10 +152,15 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 		
 //读取服务器地址
 	    AT24C08_ReadByte(addr,1,&buffer[0]);	
-			tmp = buffer[0];	
+			tmp = buffer[0];
+		  if(tmp > 64)
+			{
+				 return -1;
+			}
+			memset(Serverbuf,0,sizeof(Serverbuf));		
 			AT24C08_ReadByte(addr+1,tmp,Serverbuf);	
 		  Serverbuf[tmp] = '\0';
-			strcpy(pMqttCfgbuf->ServerAddr,(char*)Serverbuf);
+			strncpy(pMqttCfgbuf->ServerAddr,(char*)Serverbuf,tmp);
 //			printf("读取服务器地址：IP = %s \r\n",pMqttCfgbuf->ServerAddr);	
 		
 //读取服务器端口号
@@ -143,9 +177,14 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 			addr += sizeof(pMqttCfgbuf->iPort);
 			AT24C08_ReadByte(addr,1,&buffer[0]);
 			tmp = buffer[0];
+			if(tmp > 16)
+			{
+					return -1;
+			}
+			memset(Serverbuf,0,sizeof(Serverbuf));
 			AT24C08_ReadByte(addr+1,tmp,Serverbuf);
 			Serverbuf[tmp] = '\0';
-			strcpy(pMqttCfgbuf->UserName,(char*)Serverbuf);
+			strncpy(pMqttCfgbuf->UserName,(char*)Serverbuf,tmp);
 
 //			printf("读取用户名 = %s  \r\n",pMqttCfgbuf->UserName);	
 
@@ -154,11 +193,42 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 			addr += sizeof(pMqttCfgbuf->UserName);			
 			AT24C08_ReadByte(addr,1,&buffer[0]);
 			tmp = buffer[0];
+			if(tmp > 64)
+			{
+					return -1;
+			}
+			memset(Serverbuf,0,sizeof(Serverbuf));
 			AT24C08_ReadByte(addr+1,tmp,Serverbuf);
 			Serverbuf[tmp] = '\0';
-			strcpy(pMqttCfgbuf->PassWord,(char*)Serverbuf);
+			strncpy(pMqttCfgbuf->PassWord,(char*)Serverbuf,tmp);
 //			printf("读取密码 = %s\r\n",pMqttCfgbuf->PassWord);			
-		
+//读服务器订阅主题		
+			addr += sizeof(pMqttCfgbuf->PassWord);
+			AT24C08_ReadByte(addr,1,&buffer[0]);
+			tmp = buffer[0];
+			if(tmp > 32)
+			{
+				return -1;
+			}
+			memset(Serverbuf,0,sizeof(Serverbuf));
+			AT24C08_ReadByte(addr+1,tmp,Serverbuf);
+			Serverbuf[tmp] = '\0';
+			strncpy(pMqttCfgbuf->ServerTopic,(char*)Serverbuf,tmp);		
+//      printf("订阅主题 = %s\r\n",pMqttCfgbuf->ServerTopic);				
+
+//写MQTT组
+			addr += sizeof(pMqttCfgbuf->ServerTopic);
+			AT24C08_ReadByte(addr,1,&buffer[0]);
+			tmp = buffer[0];
+			if(tmp > 24)
+			{
+				return -1;
+			}	
+			memset(Serverbuf,0,sizeof(Serverbuf));
+			AT24C08_ReadByte(addr+1,tmp,Serverbuf);
+			Serverbuf[tmp] = '\0';
+			strncpy(pMqttCfgbuf->MqttGroup,(char*)Serverbuf,tmp);			
+//			printf("MQTT组 = %s\r\n",pMqttCfgbuf->MqttGroup);	
 		
 			return 0;
 }
@@ -317,6 +387,7 @@ int ReadDevInfo(DevInfo *pDevInfo)
     addr = DevInfo24C08addr;
 	  AT24C08_ReadByte(addr,1,&buffer[0]);
 	  tmp = buffer[0];
+		memset(cDeviceIdbuf,0,sizeof(cDeviceIdbuf));
 	  AT24C08_ReadByte(addr+1,tmp,cDeviceIdbuf);
 		cDeviceIdbuf[tmp] ='\0';
 		strcpy(pDevInfobuf->cDeviceId,(char*)cDeviceIdbuf);
@@ -468,7 +539,6 @@ int ReadLiquidAlarmInfo(LiquidAlarmInfo *pInfo)
 		for(i = 0; i<sizeof(pInfobuf->iUpThreshold); i++)//	先读取高8位，读取顺序是从高到低
 		{
 				AT24C08_ReadByte(addr+sizeof(pInfobuf->iRange)+i,sizeof(pInfobuf->iUpThreshold),&buffer[i]);
-//				printf("读取量程11111 = %i\r\n",buffer[i]);
 			  tmp |= buffer[i] << (24-8*i);
 			
 		}		
