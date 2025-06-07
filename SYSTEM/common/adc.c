@@ -2,12 +2,14 @@
 #include "delay.h"
 #include <string.h>
 #include <stdio.h>
+#include "config.h"
+
 
 #define ADBUFFLEN 10
 
 uint8_t g_buffIdx = 0;
 uint16_t g_adbuffer[ADBUFFLEN];
-
+extern LiquidAlarmInfo gLiquidAlarmInfoBuff;
 //ADC配置，ADC1通道4
 void ADC_Config_Init(void)
 {
@@ -73,7 +75,6 @@ float GetLiquidDepth(void)
 	uint16_t sum = 0;
 	float depth = 0;
 	g_adbuffer[g_buffIdx] = GetVoltage();
-	printf("ADValue:%d\r\n",g_adbuffer[g_buffIdx]);
 	g_buffIdx++;
 	g_buffIdx %= ADBUFFLEN;
 	for(i=0; i<ADBUFFLEN; i++)
@@ -83,7 +84,16 @@ float GetLiquidDepth(void)
 //	depth = (float)sum*1.5/ADBUFFLEN*0.6;
 	
 //	depth = (float)(sum*3/ADBUFFLEN*33 - 8613)/1000;//单位cm
-	depth = (float)(sum*5/ADBUFFLEN*33 - 14355)/1000;//单位cm14355
+	if(gLiquidAlarmInfoBuff.iRange == 3)
+	{
+			 depth = (float)(sum*3/ADBUFFLEN*33 - 8613)/1000;//单位cm  3米量程
+		
+	}
+	else if(gLiquidAlarmInfoBuff.iRange == 5)
+	{
+			depth = (float)(sum*5/ADBUFFLEN*33 - 14355)/1000;//单位cm  5米量程
+		
+	}
 	if(depth < 0)
 	{
 			depth = 0;

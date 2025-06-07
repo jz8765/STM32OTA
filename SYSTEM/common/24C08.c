@@ -8,6 +8,9 @@
 *******************************************************************************/
 #include "sys.h"  
 #include "delay.h"
+#include "wdt.h"
+#include <stdio.h>
+
 
 #define AT24C08_READ_ADDR  0xA1//读数据时的地址
 #define AT24C08_WRITE_ADDR 0xA0//写数据时的地址
@@ -46,10 +49,18 @@ void IIC_Init(void)
 */
 void IIC_SendStart(void)
 {
+	int i = 1000;
+
 	I2C_GenerateSTART(I2C2,ENABLE);
   while(!I2C_CheckEvent(I2C2, I2C_EVENT_MASTER_MODE_SELECT))
   {  
-		//可以加入超时退出机制		
+		i--;
+		if(i == 0)
+		{
+			break;
+		}
+//		FeedDog();
+
   }
 }
 
@@ -58,7 +69,12 @@ void delayms(int ms)
 	int i=0;
 	int j=0;
 	for(i=0; i<ms; i++)
-	{
+	{ 
+		if(i >= 100)
+		{
+			FeedDog();
+		
+		}
 		for(j=0; j<6000; j++)
 			;
 	}
@@ -79,10 +95,16 @@ void IIC_SendStop(void)
 
 void IIC_SendAddr(u8 addr)
 {
+	int i = 1000;
 	I2C_SendData(I2C2,addr);//发送数据(地址)
   while(!I2C_CheckEvent(I2C2, I2C_FLAG_ADDR&0xFFFFFF))//等待地址发送完成
   {  
-		//可以加入超时退出机制		
+			i--;
+			if(i == 0)
+			{
+				break;
+			}
+//			FeedDog();	
   }
 }
 /*
@@ -90,12 +112,17 @@ void IIC_SendAddr(u8 addr)
 */
 void IIC_SendOneByte(u8 addr)
 {
+	int i = 1000;
 	I2C_SendData(I2C2,addr);//发送数据
   while(!I2C_CheckEvent(I2C2, I2C_FLAG_BTF&0xFFFFFF))//等待发送完成
   {  
-		//可以加入超时退出机制		
+			i--;
+			if(i == 0)
+			{
+				break;
+			}
+//			FeedDog();
   }
-
 }
 /*
 函数功能: 接收一个字节数据
@@ -106,7 +133,7 @@ u8 IIC_RecvOneByte(void)
 	I2C_AcknowledgeConfig(I2C2,ENABLE);//使能应答
 	  while(!I2C_CheckEvent(I2C2, I2C_FLAG_RXNE&0xFFFFFF))//等待数据
   {  
-		//可以加入超时退出机制		
+			FeedDog();		
   }
 	data=I2C_ReceiveData(I2C2);//接收数据	
 	I2C_AcknowledgeConfig(I2C2,DISABLE);//关闭应答使能
@@ -279,7 +306,7 @@ void AT24C08_PageWrite(u16 addr,u16 len,u8 *buffer)
 	IIC_SendOneByte(buffer[i]); //发送将要存放的数据
 	}
 	IIC_SendStop(); //停止信号
-//	delayms(10); //等待写
+	delayms(10); //等待写
 	
 }
 /*

@@ -23,7 +23,7 @@ void WDT_Init(void)
                           = LsiFreq/(32 * 4)
                           = LsiFreq/128
    */
-  IWDG_SetReload(LsiFreq/64);//通过这里调节看门狗复位时间，这个值越大，复位时间越长
+  IWDG_SetReload(4095);//通过这里调节看门狗复位时间，这个值越大，复位时间越长LsiFreq/64
 
   /* Reload IWDG counter */
   IWDG_ReloadCounter();

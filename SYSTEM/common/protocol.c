@@ -15,6 +15,9 @@
 #include "wdt.h"
 #include "oled.h"
 
+extern MQTTCfg  gMqttCfg ;
+extern DevInfo  gDevInfo ; 
+extern LiquidAlarmInfo gLiquidAlarmInfoBuff ;
 
 int IsCompleted(unsigned char* pBuff, int iLen)
 {
@@ -76,13 +79,10 @@ extern char cMyTopic[64];
 */
 int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
  {
-			int i = 0;
+			int i,j = 0;
 		  int tmp = 0;
       float fDepthValue = 0;
-	    float fTemp18B20 = 0;
-//	 char buff[] = "{\"deviceNO\":\"Y011253A0001\",\"depth\":\"5.1m\",\"temperature\":20.0,\"swstate\":1}";
-	 
-	 
+	    float fTemp18B20 = 0;	 
 	 
 			char buf[36] = {0};
 			cJSON *pTop = NULL;
@@ -92,20 +92,18 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 			DevInfo DevInfobuff = {0}; 
 			char *json_body = NULL;
 			int code = Function_Code;
-			MqttMessageStruct *pGetMessageBuff;
+			MqttMessageStruct GetMessageBuff;
 			SwitchingStruct switchbuf;
 			
 			if(pRequestJson == NULL)
 			{
-					return -1;
-			
+					return -1;		
 			}
 			
 			pTop = cJSON_CreateObject();
 	 		if(pTop == NULL)
 			{
 				printf("Creat pDevice JSONobj Err\r\n");
-				cJSON_Delete(pTop);
 				return -1;
 			}
 			
@@ -113,16 +111,7 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 				case LOGON:                 //10001
 			  case HEARTBEAT:             //10009
 				case GET_DEVICE_INFO:       //10010
-							if(ReadDevInfo(&DevInfobuff) == 0)//读取自身的ID
-							{
-									cJSON_AddStringToObject(pTop,"deviceNO",DevInfobuff.cDeviceId);			
-							}
-							else
-							{
-											cJSON_Delete(pTop);
-											return -1;		
-							}
-							
+						  cJSON_AddStringToObject(pTop,"deviceNO",gDevInfo.cDeviceId);							
 							break;
 //				case GET_DATA_BY_POLLING://11001
 //							if(ReadDevInfo(&DevInfobuff) == 0)
@@ -168,43 +157,32 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 							*/
 				
 				
-							cJSON_AddStringToObject(pTop,"lat","123");//实际的经纬度
+							cJSON_AddStringToObject(pTop,"lat","123");//待添加实际的经纬度
 							cJSON_AddStringToObject(pTop,"lon","345");
 							//读取从机
-							if(ReadDevInfo(&DevInfobuff) != 0)//读取自身的ID
-							{
-										return -1;
-							}
-							pGetMessageBuff = (MqttMessageStruct*)malloc(sizeof(MqttMessageStruct));
-							if(pGetMessageBuff == NULL)
-							{
-								printf("申请空间失败\r\n");
-								return -1;
-							
-							}
 							pSensorDate = cJSON_CreateArray();//创建一个数组		
 							if(pSensorDate == NULL)
 							{
-								printf("创建数组失败\r\n");
+								printf("创建数组失败 DATA_REPORT cJSON_CreateArray Err\r\n");
 								return -1;
 							}
 							pSensor1 = cJSON_CreateObject();  //创建一个对象，设备1
 						  if(pSensor1 == NULL)
 							{
-								printf("创建对象失败\r\n");
+								printf("创建对象失败 DATA_REPORT cJSON_CreateObject Err\r\n");
 								return -1;
 							}
 								
 							
-							for(i = 0; i < DevInfobuff.cSlaveNum;i++)//
+							for(i = 0; i < gDevInfo.cSlaveNum;i++)//
 							{		
 								  FeedDog();	
-									Host_Device_Request_Data(DevInfobuff.cSlaveDeviceId[i],strlen(DevInfobuff.cSlaveDeviceId[i]));//请求从设备数据
+									Host_Device_Request_Data(gDevInfo.cSlaveDeviceId[i],strlen(gDevInfo.cSlaveDeviceId[i]));//请求从设备数据
 
-								  if(Host_Device_Get_SlaveData(pGetMessageBuff) == 0)//获取从设备数据
+								  if(Host_Device_Get_SlaveData(&GetMessageBuff) == 0)//获取从设备数据
 									{
-									printf("QAWSSSSSSSSSSSSSSSSSS\r\n");
-												cJSON *root = cJSON_Parse(pGetMessageBuff->cJsonMessage);//将JSON字符串转换成JSON结构体	
+									      printf("Host_Device_Get_SlaveData获取从设备数据\r\n");
+												cJSON *root = cJSON_Parse(GetMessageBuff.cJsonMessage);//将JSON字符串转换成JSON结构体	
 												if(root == NULL)
 												{
 														printf("解析失败\r\n");
@@ -221,10 +199,11 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 																			cJSON_Delete(pSensor1);	//pSensorDate
 																      cJSON_Delete(pSensorDate);
 																			cJSON_Delete(pTop);
-																      free(pGetMessageBuff);
+																      cJSON_Delete(pName);
 																			return -1;
 															}
 												}	
+												cJSON_Delete(pName);
 												cJSON *pDepth = cJSON_GetObjectItemCaseSensitive(root,"depth");
 												if(pDepth && cJSON_IsString(pDepth) && (pDepth->valuestring != NULL))
 												{
@@ -235,24 +214,26 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 																			cJSON_Delete(pSensor1);	//pSensorDate
 																      cJSON_Delete(pSensorDate);
 																			cJSON_Delete(pTop);
-																      free(pGetMessageBuff);
+																      cJSON_Delete(pDepth);
 																			return -1;
 															}
 												}	
+												cJSON_Delete(pDepth);
 												cJSON *pTemperature = cJSON_GetObjectItemCaseSensitive(root,"temperature");
 												if(pTemperature != NULL && cJSON_IsNumber(pTemperature))
 												{
 															if( !cJSON_AddNumberToObject(pSensor1,"temperature",pTemperature->valueint))
 															{
 																			printf("Add pSensor1 temperatures to JSONobj Err \r\n");
-																				cJSON_Delete(root);
+																			cJSON_Delete(root);
 																			cJSON_Delete(pSensor1);	//pSensorDate
 																      cJSON_Delete(pSensorDate);
 																			cJSON_Delete(pTop);
-																      free(pGetMessageBuff);
+																      cJSON_Delete(pTemperature);
 																			return -1;
 															}
 												}	
+												cJSON_Delete(pTemperature);
 												cJSON *pSwtate = cJSON_GetObjectItemCaseSensitive(root,"swstate");	
 												if(pSwtate != NULL && cJSON_IsNumber(pSwtate))
 												{
@@ -263,20 +244,26 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 																			cJSON_Delete(pSensor1);	//pSensorDate
 																      cJSON_Delete(pSensorDate);
 																			cJSON_Delete(pTop);
-																      free(pGetMessageBuff);
+																      cJSON_Delete(pSwtate);
 																			return -1;
 															}
-												}																	
+												}			
+                      cJSON_Delete(pSwtate);												
 											cJSON_AddItemToArray(pSensorDate,pSensor1); 												
 										  cJSON_Delete(root);
+											j++;
 									
 
+									}
+									else if((j == 0) && (i == gDevInfo.cSlaveNum-1))
+									{
+											printf("delet pSensor1!!!!! %d  %d\r\n",j,i);
+											cJSON_Delete(pSensor1);	
 									}
                  	
 								 
 							}
 
-							free(pGetMessageBuff);
 
 						//主机自身采集的数据
 							Switching_Operate(&switchbuf);
@@ -286,11 +273,10 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 									fDepthValue = GetLiquidDepth();
 							}	
 							sprintf(buf,"%f",fDepthValue);
-//							printf("深度 = %f\r\n",fDepthValue);
-							
 							pSensor2 = cJSON_CreateObject();  
 							if(pSensor2 == NULL)
 							{
+									printf("cJSON_CreateObject  pSensor2 Err \r\n");
 									return -1;
 							}
 							for(i = 0; i < 4; i++)
@@ -300,7 +286,7 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 							OLED_ShowFloatNum(42, 0, fDepthValue, 3, 3,OLED_8X16);
 							OLED_ShowFloatNum(42, 18, fTemp18B20, 3, 3,OLED_8X16);
 							OLED_Update();
-							if( !cJSON_AddStringToObject(pSensor2,"deviceNO",DevInfobuff.cDeviceId) ||
+							if( !cJSON_AddStringToObject(pSensor2,"deviceNO",gDevInfo.cDeviceId) ||
 									!cJSON_AddStringToObject(pSensor2,"depth",buf)						 ||
 									!cJSON_AddNumberToObject(pSensor2,"temperature",fTemp18B20)        ||
 									!cJSON_AddBoolToObject(pSensor2,"swstate",switchbuf.Return_Input_state))
@@ -310,10 +296,8 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 								      cJSON_Delete(pTop);
 											return -1;
 							}
-							cJSON_AddItemToArray(pSensorDate,pSensor2); //对象加入到数组
-																			
-							cJSON_AddItemToObject(pTop,"sensorData",pSensorDate);	
-			        					
+							cJSON_AddItemToArray(pSensorDate,pSensor2); //对象加入到数组										
+							cJSON_AddItemToObject(pTop,"sensorData",pSensorDate);			
 							break;
 				
 					default:
@@ -322,24 +306,19 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 					}
 		
 			//转换JSON对象为字符串	
-			json_body = cJSON_PrintUnformatted(pTop);
-			
+			json_body = cJSON_PrintUnformatted(pTop);						
 			if(json_body == NULL)
 			{
-					printf("Print ENV JSON Err\r\n");
+					printf(" DATA_REPORT Print ENV JSON Err\r\n");
 					cJSON_Delete(pTop);
+				  return -1;
 			}
-//	打印 发送JSON字符
-//			printf("ENV json: %s \r\n",json_body);
+// 发送JSON字符
 			memcpy(pRequestJson,json_body,strlen(json_body)+1);
 			cJSON_free(json_body);
 			cJSON_Delete(pTop);
 	
-
-			
 			return 0;
-			
- 
  }
 
 
@@ -380,25 +359,20 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 		if(pResult == NULL )
 		{
 					printf("Creat ENV JSONobj Err\r\n");
-					cJSON_Delete(pResult);
 					return -1;
 		}
 		
 		switch(code+10000){			
 				case RESPOND_CONFIGURATION_CHANGE: //20002
 							//比较是不是自己的ID
-							if(ReadDevInfo(&DevInfobuff) != 0)
-							{
-									goto errflag;						
-							}
 							Parse_Mqttcmd(databuff,Function_Code,&MqttCmdBuff);
-							if(strcmp(DevInfobuff.cDeviceId,MqttCmdBuff.deviceNO) == 0)
+							if(strcmp(gDevInfo.cDeviceId,MqttCmdBuff.deviceNO) == 0)
 							{
 									//设备收到通知后，重新登录，获取配置信息
 								 	MessageBuff.cBegin = 0x41;
 									MessageBuff.iMessageID = 1;
 									MessageBuff.iFunctionCode = LOGON;
-									memcpy(MessageBuff.deviceNO,DevInfobuff.cDeviceId,strlen(DevInfobuff.cDeviceId)+1);		
+									memcpy(MessageBuff.deviceNO,gDevInfo.cDeviceId,strlen(gDevInfo.cDeviceId)+1);		
 									MessageBuff.uiTimeStamp =0;//TODO 实现RTC时间
 									
 									MessageBuff.cTotalPackagesNum = 1;
@@ -444,14 +418,10 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 							}			
 							break;
 				case RESPOND_QUERY_DEVICE:  //20003
-							if(ReadDevInfo(&DevInfobuff) != 0)
-							{
-									goto errflag;						
-							}
 							Parse_Mqttcmd(databuff,Function_Code,&MqttCmdBuff);
-							if(DevInfobuff.iIsMaster == HOSTDEVICE)//本设备为主设备
+							if(gDevInfo.iIsMaster == HOSTDEVICE)//本设备为主设备
 							{
-									if(strcmp(DevInfobuff.cDeviceId,MqttCmdBuff.deviceNO) == 0)//是本机，回复成功
+									if(strcmp(gDevInfo.cDeviceId,MqttCmdBuff.deviceNO) == 0)//是本机，回复成功
 									{
 											//点亮LED
 											Open_Led();
@@ -496,7 +466,7 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 							}
 							else//本设备为从设备
 							{
-									if(strcmp(DevInfobuff.cDeviceId,MqttCmdBuff.deviceNO) == 0)//是本机，回复成功
+									if(strcmp(gDevInfo.cDeviceId,MqttCmdBuff.deviceNO) == 0)//是本机，回复成功
 									{
 											//点亮LED
 											Open_Led();
@@ -516,14 +486,10 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 						
 							break;
 				case RESPOND_SWITCHING://20004 
-						  if(ReadDevInfo(&DevInfobuff) != 0)
-							{
-									goto errflag;
-							}
 							Parse_Mqttcmd(databuff,Function_Code,&MqttCmdBuff);
 							if(MqttCmdBuff.iIsMaster == HOSTDEVICE)
 							{
-									if(strcmp(DevInfobuff.cDeviceId,MqttCmdBuff.deviceNO) == 0)
+									if(strcmp(gDevInfo.cDeviceId,MqttCmdBuff.deviceNO) == 0)
 									{
 											//MqttCmdBuff.optype MqttCmdBuff.iIsMaster操作类型和开关量，下发给模块
 												Switch_CmdBuff.Return_Input_state = -1;
@@ -577,7 +543,7 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 							}
 							else//从机处理
 							{
-									if(strcmp(DevInfobuff.cDeviceId,MqttCmdBuff.deviceNO) == 0)
+									if(strcmp(gDevInfo.cDeviceId,MqttCmdBuff.deviceNO) == 0)
 									{
 											//MqttCmdBuff.optype MqttCmdBuff.iIsMaster操作类型和开关量，下发给模块
 												Switch_CmdBuff.Return_Input_state = -1;
@@ -681,11 +647,7 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 				
 				
 							break;
-				case RESPOND_GET_DATA_BY_POLLING://从机回复请求 21001
-							if(ReadDevInfo(&DevInfobuff) != 0)
-							{
-									goto errflag;
-							}		
+				case RESPOND_GET_DATA_BY_POLLING://从机回复请求 21001	
 							Parse_Mqttcmd(databuff,Function_Code,&MqttCmdBuff);
 							
 //							if(DevInfobuff.iIsMaster == HOSTDEVICE)//自己的设备是主机，忽略
@@ -698,13 +660,13 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 //							
 //							}
 							//自己是从机且ID号正确
-							 if((DevInfobuff.iIsMaster == SLAVEDEVICE) && strcmp(DevInfobuff.cDeviceId,MqttCmdBuff.deviceNO) == 0                                        )//设备是从机，且设备号正确
+							 if((gDevInfo.iIsMaster == SLAVEDEVICE) && strcmp(gDevInfo.cDeviceId,MqttCmdBuff.deviceNO) == 0                                        )//设备是从机，且设备号正确
 							 {
 												cJSON *data = cJSON_CreateObject();
 											  depthVal = GetLiquidDepth();
 											  Switching_Operate(&Switch_CmdBuff);
 												
-												if(!cJSON_AddStringToObject(data,"deviceNO",DevInfobuff.cDeviceId) ||
+												if(!cJSON_AddStringToObject(data,"deviceNO",gDevInfo.cDeviceId) ||
 													 !cJSON_AddNumberToObject(data,"depth",depthVal)                 ||  
 													 !cJSON_AddNumberToObject(data,"temperature",DS18B20_Get_Temp())               ||  //添加实际获取温度数据
 													 !cJSON_AddNumberToObject(data,"swstate",Switch_CmdBuff.Return_Input_state))				//添加实际获取开关量
@@ -753,10 +715,9 @@ int8_t ResponseJsonData(char *JsonData,int Function_Code,char *Responsebuff)
 			cJSON_Delete(pResult);	
 			return 0;
 					
-			errflag:
-						cJSON_free(json_body);
-			      cJSON_Delete(pResult);		
-					  return -1;
+errflag:
+			cJSON_Delete(pResult);		
+			return -1;
 }
 
  
@@ -775,6 +736,8 @@ int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebu
 			int array_size = 0;
 			int i;
 
+		
+      printf("%d %s start Parse_Mqttcmd \r\n",__LINE__,__func__);
 			if(parsebuf == NULL)
 			{
 					return -1;
@@ -804,7 +767,7 @@ int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebu
 			if(root == NULL)
 			{
 					printf("Failed to parse JSON data.\r\n");
-					cJSON_free(json_data);
+					free(json_data);
 					return -1;
 			
 			}
@@ -1042,13 +1005,14 @@ int8_t Parse_Mqttcmd(uint8_t *data,int Function_Code,ParseMqttcmdStruct* parsebu
 									
 									break;
 							}		
-							
+			cJSON_Delete(pName);
 			cJSON_Delete(root);
-			cJSON_free(json_data);
+			free(json_data);
 			return 0;
 			errflg:
+			cJSON_Delete(pName);
 			cJSON_Delete(root);
-			cJSON_free(json_data);
+			free(json_data);
 			return -1;
  
  }
@@ -1178,35 +1142,29 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int *pMe
 				msgBuf[1+i] = temp;
 				temp =0;
 		}
-//		Int2String(Messagebuf->iMessageID,&msgBuf[2]);
-//		printf("IIID = %d string =  %s  len= %d\r\n",Messagebuf->iMessageID,&msgBuf[2],strlen(&msgBuf[2]));
-//		  printf("msgbuf[1] = %d\r\n",msgBuf[1]);
-//			printf("msgbuf[2] = %d\r\n",msgBuf[2]);
-//			printf("msgbuf[3] = %d\r\n",msgBuf[3]);
-//			printf("msgbuf[4] = %d\r\n",msgBuf[4]);
+		  printf("msgbuf[1] = %d\r\n",msgBuf[1]);
+			printf("msgbuf[2] = %d\r\n",msgBuf[2]);
+			printf("msgbuf[3] = %d\r\n",msgBuf[3]);
+			printf("msgbuf[4] = %d\r\n",msgBuf[4]);
 
-//		  msgBuf[5] = 0;
-//		  msgBuf[6] = 0;
 //功能码
 			ibuff = 0;
 			temp =0;
 			ibuff = Messagebuf->iFunctionCode;
-//		printf("iFunctionCode = %d\r\n",Messagebuf->iFunctionCode);
+		printf("iFunctionCode = %d\r\n",Messagebuf->iFunctionCode);
 			for(i =0;i< 2;i++)
 			{
 				temp = ((ibuff &(0x00FF << i*8)) >> i*8);			
 				msgBuf[5+i] = temp;	
 			}
-//			printf("msgbuf[5] = %d\r\n",msgBuf[5]);
-//			printf("msgbuf[6] = %d\r\n",msgBuf[6]);
+			printf("msgbuf[5] = %d\r\n",msgBuf[5]);
+			printf("msgbuf[6] = %d\r\n",msgBuf[6]);
 			
 //存储设备ID   12字节 7-18  
 			
 			memcpy(&msgBuf[7],Messagebuf->deviceNO,strlen(Messagebuf ->deviceNO));			
-//			msgBuf[7+strlen(Messagebuf ->deviceNO)] = '\0';
 			printf("ID = %s \r\n",&msgBuf[7]);		
 //时间戳
-//			addr += (7+strlen(Messagebuf ->deviceNO)+1);
 			addr += (7+strlen(Messagebuf ->deviceNO));
 			ibuff = Messagebuf->uiTimeStamp;
 			temp =0;
@@ -1216,18 +1174,18 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int *pMe
 					msgBuf[addr+i] = temp;
 				  temp = 0;
 			}	
-//			printf("time1 = %x\r\n",msgBuf[addr]);
-//			printf("time2 = %x\r\n",msgBuf[addr+1]);
-//			printf("time3 = %x\r\n",msgBuf[addr+2]);
-//			printf("time4 = %x\r\n",msgBuf[addr+3]);
+			printf("time1 = %x\r\n",msgBuf[addr]);
+			printf("time2 = %x\r\n",msgBuf[addr+1]);
+			printf("time3 = %x\r\n",msgBuf[addr+2]);
+			printf("time4 = %x\r\n",msgBuf[addr+3]);
 //总包数
 			addr += 4;
 			msgBuf[addr] =Messagebuf->cTotalPackagesNum;
-//			printf("total = %d\r\n",msgBuf[addr]);
+			printf("total = %d\r\n",msgBuf[addr]);
 //当前包数
 			addr += 1;
 			msgBuf[addr] =Messagebuf->cCurrentPackageNum;	
-//			printf("totalnow = %d\r\n",msgBuf[addr]);
+			printf("totalnow = %d\r\n",msgBuf[addr]);
 //json报文
 			addr += 1;
 			memcpy(&msgBuf[addr],Messagebuf->cJsonMessage,strlen(Messagebuf->cJsonMessage));
@@ -1236,7 +1194,7 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int *pMe
 //CRC16		
 			addr += (strlen(Messagebuf->cJsonMessage)+1);
 			ibuff = CRC16((unsigned char*)msgBuf,addr);
-//			printf("CRC16CRC16 = %d\r\n",ibuff);
+			printf("CRC16CRC16 = %d\r\n",ibuff);
 			for(i =0;i< 2;i++)
 			{
 				temp = ((ibuff &(0x00FF << i*8)) >> i*8);			
@@ -1365,13 +1323,18 @@ void Host_Device_Request_Data(char * pDeviceNO,int len)
 	
 	
 	pTop = cJSON_CreateObject();
+	if(pTop == NULL)
+	{	
+	  printf("Host_Device_Request_Data cJSON_CreateObject  Err\r\n");
+		return;
+	}
 	cJSON_AddStringToObject(pTop,"deviceNO",pDeviceNO);	
 	json_body = cJSON_PrintUnformatted(pTop);
 	if(json_body == NULL)
 	{
-			printf("Print ENV JSON Err\r\n");
-		  cJSON_free(json_body);
-			cJSON_Delete(pTop);
+			printf("Host_Device_Request_Data Print ENV JSON Err\r\n");
+	    cJSON_Delete(pTop);
+		  return;
 	}
 	memcpy(Messagebuf.cJsonMessage,json_body,strlen(json_body)+1);
 	cJSON_free(json_body);
@@ -1484,7 +1447,7 @@ int Slave_Device_Response_Data(void)
 				json_body = cJSON_PrintUnformatted(pTOP);
 			if(json_body == NULL)
 			{
-					printf("Print ENV JSON Err\r\n");
+					printf("Slave_Device_Response_Data Print ENV JSON Err\r\n");
 					cJSON_Delete(pTOP);
 			}
 			memcpy(Messagebuf.cJsonMessage,json_body,strlen(json_body)+1);
