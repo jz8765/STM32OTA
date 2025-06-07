@@ -55,8 +55,8 @@ uint16_t flag110s=0;
 //主函数，采用外部8M晶振，72M系统主频，可以在void SetSysClock(void)函数中选择主频率设置
 unsigned char mqttRecv[512] = {0};
 char cMyTopic[64];
-MQTTCfg  gMqttCfg ;
-DevInfo  gDevInfo ; 
+MQTTCfg  gMqttCfg = {0};
+DevInfo  gDevInfo = {0}; 
 LiquidAlarmInfo gLiquidAlarmInfoBuff = {0};
 int Task_Processing(void);
 int Slave_Task_Processing(void);
@@ -66,12 +66,12 @@ int main(void)
 	float fDepthValue =0;
 	float  fTemp18B20 =0;
 //调试用
-//	 	DevInfo DevInfobuff ={"e_100_000059",5,1,10,"Y011253A0001","Y011253A0002","Y011253A0003","Y011253A0004","Y011253A0005","Y011253A0006","Y011253A0007","Y011253A0008","Y011253A0009","Y011253A0010","GID_Equip"};
-//    DevInfo DevInfobuff_read;
-//	  MQTTCfg pMqttCfg = {"mqtt-cn-em941r50s01.mqtt.aliyuncs.com",1883,"e_100_000059","123456","demo/testMq4Iot","GID_Equip"};
-//	  MQTTCfg rMqttCfg;
-//		LiquidAlarmInfo pInfo = {5,4,2};
-//		LoraCfg pLoraCfg;
+	 	DevInfo DevInfobuff ={"e_100_000059",5,1,10,"Y011253A0001","Y011253A0002","Y011253A0003","Y011253A0004","Y011253A0005","Y011253A0006","Y011253A0007","Y011253A0008","Y011253A0009","Y011253A0010","GID_Equip"};
+    DevInfo DevInfobuff_read;
+	  MQTTCfg pMqttCfg = {"mqtt-cn-em941r50s01.mqtt.aliyuncs.com",1883,"e_100_000059","123456","demo/testMq4Iot","GID_Equip"};
+	  MQTTCfg rMqttCfg;
+		LiquidAlarmInfo pInfo = {5,4,2};
+		LoraCfg pLoraCfg;
 //调试用	 */
 
 	delay_init();	    	//延时函数初始化,通过Systick中断实现1ms延时功能  
@@ -120,26 +120,24 @@ int main(void)
 	gFlagMaster = gDevInfo.iIsMaster;
 	memcpy(cMyTopic,gMqttCfg.ServerTopic,strlen(gMqttCfg.ServerTopic));
 	
-//	printf("cMyTopic = %s\r\n",cMyTopic);
-//	
-//	printf("主cDeviceId = %s\r\n",gDevInfo.cDeviceId);
-//	printf("主iReportInterval = %d\r\n",gDevInfo.iReportInterval);
-//	printf("主iIsMaster = %d\r\n",gDevInfo.iIsMaster);
-//	printf("主cSlaveNum = %d\r\n",gDevInfo.cSlaveNum);
-//  printf("主cMqttGroup = %s\r\n",gDevInfo.cMqttGroup);
+	printf("主cDeviceId = %s\r\n",gDevInfo.cDeviceId);
+	printf("主iReportInterval = %d\r\n",gDevInfo.iReportInterval);
+	printf("主iIsMaster = %d\r\n",gDevInfo.iIsMaster);
+	printf("主cSlaveNum = %d\r\n",gDevInfo.cSlaveNum);
+  printf("主cMqttGroup = %s\r\n",gDevInfo.cMqttGroup);
 
 
-//	printf("11ServerAddr = %s\r\n",gMqttCfg.ServerAddr);
-//	printf("11iPort = %d\r\n",gMqttCfg.iPort);
-//	printf("11UserName = %s\r\n",gMqttCfg.UserName);
-//	printf("11PassWord = %s\r\n",gMqttCfg.PassWord);
-//	printf("11ServerTopic = %s\r\n",gMqttCfg.ServerTopic);
-//	printf("11MqttGroup = %s\r\n",gMqttCfg.MqttGroup);
+	printf("11ServerAddr = %s\r\n",gMqttCfg.ServerAddr);
+	printf("11iPort = %d\r\n",gMqttCfg.iPort);
+	printf("11UserName = %s\r\n",gMqttCfg.UserName);
+	printf("11PassWord = %s\r\n",gMqttCfg.PassWord);
+	printf("11ServerTopic = %s\r\n",gMqttCfg.ServerTopic);
+	printf("11MqttGroup = %s\r\n",gMqttCfg.MqttGroup);
 
 
-//	printf("iDownThreshold = %d\r\n",gLiquidAlarmInfoBuff.iDownThreshold);
-//	printf("iRange = %d\r\n",gLiquidAlarmInfoBuff.iRange);
-//	printf("iUpThreshold = %d\r\n",gLiquidAlarmInfoBuff.iUpThreshold);
+	printf("iDownThreshold = %d\r\n",gLiquidAlarmInfoBuff.iDownThreshold);
+	printf("iRange = %d\r\n",gLiquidAlarmInfoBuff.iRange);
+	printf("iUpThreshold = %d\r\n",gLiquidAlarmInfoBuff.iUpThreshold);
 
     OLED_Clear();
 		for(int i = 0; i < 4; i++)
@@ -177,8 +175,7 @@ int main(void)
 			//从设备处理逻辑：1、定时采集数据 2、数据上报给主设备 3、接收主设备下发的命令并处理
 			Slave_Task_Processing();
 		}
-	
-//delay_ms(1000);		
+		
 	}
 
  }
@@ -193,7 +190,7 @@ int main(void)
  */
 int Task_Processing(void)
  {
-        int i = 0;
+      int i = 0;
 	    char cClientID[64];
 	    int iRet = 0;
 	    int times = 5;
@@ -204,18 +201,18 @@ int Task_Processing(void)
 	    static int LogResult =-1;
 	    int HeardBeatResult = -1;
 			myrtc_struct myrtc_time;
-	 	  int sendInterval = 300;
+	 	  int sendInterval = 120;
 			ParseMqttcmdStruct GetInfoResult;
 	 	  float depthVal = 0;
 	    float temperature = 0;
 	    SwitchingStruct Switch_CmdBuff;
 	    LiquidAlarmInfo LiquiInfo;
+	    char cJsonMessagebuff[128] = {0};
 	 
-	 
-	 							char msgBuf[256];
-								MqttMessageStruct Messagebuf;
-								int ilen = 0;
-								ParseMqttcmdStruct parsebuf;
+	 		char msgBuf[256];
+			MqttMessageStruct Messagebuf;
+			int ilen = 0;
+			ParseMqttcmdStruct parsebuf;
 
 			sprintf(cClientID,"%s@@@%s",gDevInfo.cMqttGroup,gDevInfo.cDeviceId);
 			if(0 == CC_EC20_4G.MQTT_ConnectState)
@@ -233,12 +230,14 @@ int Task_Processing(void)
 					{
 						 OLED_ShowString(44, 36, "已连接", OLED_8X16);						
 						 OLED_Update();
-							printf("EC20_Conn1l连接成功\r\n");
+						 printf("EC20_Conn1l连接成功\r\n");
+						FeedDog();
 					}
 					else{
 	//						Reset_4G_Device();
 							OLED_ShowString(44, 36, "未连接", OLED_8X16);						
-							OLED_Update();					
+							OLED_Update();	
+							FeedDog();						
 					}			
 					MQTT_Connect(cClientID,600,0,cClientID,gMqttCfg.PassWord,0,NULL,NULL);	
 					
@@ -246,16 +245,18 @@ int Task_Processing(void)
 					Messagebuf.cBegin = MESSAGEHEAD;
 					Messagebuf.iMessageID = 1;
 					Messagebuf.iFunctionCode = DATA_REPORT;
-					ReadDevInfo(&DevInfobuff);
-					memcpy(Messagebuf.deviceNO,DevInfobuff.cDeviceId,strlen(DevInfobuff.cDeviceId)+1);		
+					memcpy(Messagebuf.deviceNO,gDevInfo.cDeviceId,strlen(gDevInfo.cDeviceId)+1);		
 										
 									
 					Messagebuf.cTotalPackagesNum = 1;
 					Messagebuf.cCurrentPackageNum = 1;
 
-					RequestJsonData(DATA_REPORT,(char*)mqttRecv);
+					if(RequestJsonData(DATA_REPORT,cJsonMessagebuff) == -1)
+					{
+							return -1;
+					}
 
-					memcpy(Messagebuf.cJsonMessage,(char*)mqttRecv,strlen((const char*)mqttRecv)+1);
+					memcpy(Messagebuf.cJsonMessage,cJsonMessagebuff,strlen((const char*)cJsonMessagebuff)+1);
 					Messagebuf.CRC16 = 0;
 					MyRTC_ReadTime(&myrtc_time);
 					Messagebuf.uiTimeStamp =myrtc_time.rtc_time_stamp;
@@ -387,67 +388,49 @@ int Task_Processing(void)
 //							}
 //									
 //					}
-					if ((0 == g_Uptime%120) && (g_Uptime != lastReport)&& flag == 1)//sendInterval
+					if ((0 == g_Uptime%sendInterval) && (g_Uptime != lastReport)&& flag == 1)
 					{
 							 lastPing = g_Uptime;
 						   flag = 0;
-						   printf("g_Uptime = %ld  lastPing= %ld !!!上报报数据!!!!!!!!!!!!!!!!\r\n",g_Uptime,lastPing);
-//				do{
-//						iRet = Init_4G();
-//						printf("重连Init_4G:%d\r\n",iRet);
-//					  times--;
-//					  if( times == 0)
-//						{
-//							Reset_4G_Device();
-//							printf("Reset_4G_Device:%d\r\n",iRet);
-//						}
-//				}while(iRet < 9);
-//				printf("ServerAddr = %s,iPort= %d\r\n",gMqttCfg.ServerAddr,gMqttCfg.iPort);
-//				if(EC20_Conn1(gMqttCfg.ServerAddr, gMqttCfg.iPort) == 1)
-//				{
-//				 	 OLED_ShowString(44, 36, "已连接", OLED_8X16);						
-//				   OLED_Update();
-//				
-//				}
-//				else{
-//						Reset_4G_Device();
-//				 	  OLED_ShowString(44, 36, "未连接", OLED_8X16);						
-//				    OLED_Update();					
-//				}
-								MQTT_Connect(cClientID,600,0,cClientID,gMqttCfg.PassWord,0,NULL,NULL);	
+						   printf("g_Uptime = %ld  lastPing= %ld !!!上报报数据 data send!!!!!!!!!!!!!!!!\r\n",g_Uptime,lastPing);
 
 								Messagebuf.cBegin = MESSAGEHEAD;
 								Messagebuf.iMessageID = 1;
 								Messagebuf.iFunctionCode = DATA_REPORT;
-								ReadDevInfo(&DevInfobuff);
-								memcpy(Messagebuf.deviceNO,DevInfobuff.cDeviceId,strlen(DevInfobuff.cDeviceId)+1);		
+								FeedDog();	
+								memcpy(Messagebuf.deviceNO,gDevInfo.cDeviceId,strlen(gDevInfo.cDeviceId)+1);		
 									
 								
 								Messagebuf.cTotalPackagesNum = 1;
 								Messagebuf.cCurrentPackageNum = 1;
+								if(RequestJsonData(DATA_REPORT,cJsonMessagebuff) == -1)
+								{
+										printf("RequestJsonData error \r\n");
+										return -1;
+								}
 
-								RequestJsonData(DATA_REPORT,(char*)mqttRecv);
-
-								memcpy(Messagebuf.cJsonMessage,(char*)mqttRecv,strlen((const char*)mqttRecv)+1);
+								memcpy(Messagebuf.cJsonMessage,cJsonMessagebuff,strlen((const char*)cJsonMessagebuff)+1);
 								Messagebuf.CRC16 = 0;
 								MyRTC_ReadTime(&myrtc_time);
 								Messagebuf.uiTimeStamp =myrtc_time.rtc_time_stamp;
 								MessageOrderToMQTT(&Messagebuf,msgBuf,&ilen);
+								FeedDog();							
 								PublishMsg2(cMyTopic,msgBuf,ilen);
 								iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
-
-								Parse_Message_From_Server((char*)mqttRecv,sizeof(mqttRecv),&MessageBuff);
 								if (iRet >= 0)
 								{				
-										Parse_Message_From_Server((char*)mqttRecv,sizeof(mqttRecv),&MessageBuff);
+										if(Parse_Message_From_Server((char*)mqttRecv,sizeof(mqttRecv),&MessageBuff) == -1)
+										{
+												printf("Parse_Message_From_Server 接收到无效的报文 \r\n");
+												return -1;
+										}
 										if(strncmp(MessageBuff.deviceNO,Messagebuf.deviceNO,strlen(Messagebuf.deviceNO)) == 0 || MessageBuff.iFunctionCode == Messagebuf.iFunctionCode)
 										{
 												Parse_Mqttcmd((uint8_t*)MessageBuff.cJsonMessage,MessageBuff.iFunctionCode,&parsebuf);
 										}
 								}
 									
-						 lastReport = g_Uptime;
-						 flag = 0;
+
 					}
 					
 //					Processing_Message(cMyTopic);
@@ -487,7 +470,6 @@ int Slave_Task_Processing(void)
 	SwitchingStruct Switch_CmdBuff;
 	LiquidAlarmInfo LiquiInfo;
 	
-	
 /*
 		生产调试逻辑待实现！！！！！！！！！！！
 */	 
@@ -500,8 +482,8 @@ int Slave_Task_Processing(void)
 			if(RecevBuff[0] == MESSAGEHEAD)//接收报文
 			{
 					Parse_Message_From_Server(RecevBuff,sizeof(RecevBuff),&ParseMessageBuff);//主机下发的报文
-				  ReadDevInfo(&DevInfobuff);
-					if(ParseMessageBuff.cTotalPackagesNum == 1 && strncmp(DevInfobuff.cDeviceId,ParseMessageBuff.deviceNO,strlen(DevInfobuff.cDeviceId)) == 0)//单包
+//				  ReadDevInfo(&DevInfobuff);
+					if(ParseMessageBuff.cTotalPackagesNum == 1 && strncmp(gDevInfo.cDeviceId,ParseMessageBuff.deviceNO,strlen(gDevInfo.cDeviceId)) == 0)//单包
 					{
 							if(GET_DATA_BY_POLLING == ParseMessageBuff.iFunctionCode)
 							{
@@ -510,7 +492,7 @@ int Slave_Task_Processing(void)
 								  Messagebuf.cBegin = MESSAGEHEAD;
 								  Messagebuf.iMessageID = 1;
 								  Messagebuf.iFunctionCode = RESPOND_GET_DATA_BY_POLLING;
-								  memcpy(Messagebuf.deviceNO,DevInfobuff.cDeviceId,strlen(DevInfobuff.cDeviceId));
+								  memcpy(Messagebuf.deviceNO,gDevInfo.cDeviceId,strlen(gDevInfo.cDeviceId));
 									Messagebuf.cTotalPackagesNum = 1;
 								  Messagebuf.cCurrentPackageNum = 1;
 								  memcpy(Messagebuf.cJsonMessage,Responsebuff,strlen(Responsebuff));
@@ -527,7 +509,7 @@ int Slave_Task_Processing(void)
 							}
 						
 					}
-					else if(ParseMessageBuff.cTotalPackagesNum > 1&& strncmp(DevInfobuff.cDeviceId,ParseMessageBuff.deviceNO,strlen(DevInfobuff.cDeviceId)) == 0)//多包
+					else if(ParseMessageBuff.cTotalPackagesNum > 1&& strncmp(gDevInfo.cDeviceId,ParseMessageBuff.deviceNO,strlen(gDevInfo.cDeviceId)) == 0)//多包
 					{
 							
 					
