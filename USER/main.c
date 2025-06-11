@@ -66,12 +66,12 @@ int main(void)
 	float fDepthValue =0;
 	float  fTemp18B20 =0;
 //调试用
-	 	DevInfo DevInfobuff ={"e_100_000059",5,1,10,"Y011253A0001","Y011253A0002","Y011253A0003","Y011253A0004","Y011253A0005","Y011253A0006","Y011253A0007","Y011253A0008","Y011253A0009","Y011253A0010","GID_Equip"};
-    DevInfo DevInfobuff_read;
-	  MQTTCfg pMqttCfg = {"mqtt-cn-em941r50s01.mqtt.aliyuncs.com",1883,"e_100_000059","123456","demo/testMq4Iot","GID_Equip"};
-	  MQTTCfg rMqttCfg;
-		LiquidAlarmInfo pInfo = {5,4,2};
-		LoraCfg pLoraCfg;
+//	 	DevInfo DevInfobuff ={"e_100_000059",121,1,10,"Y011253A0001","Y011253A0002","Y011253A0003","Y011253A0004","Y011253A0005","Y011253A0006","Y011253A0007","Y011253A0008","Y011253A0009","Y011253A0010","GID_Equip"};
+//    DevInfo DevInfobuff_read;
+//	  MQTTCfg pMqttCfg = {"mqtt-cn-em941r50s01.mqtt.aliyuncs.com",1883,"e_100_000059","123456","demo/testMq4Iot","GID_Equip"};
+//	  MQTTCfg rMqttCfg;
+//		LiquidAlarmInfo pInfo = {5,4,2};
+//		LoraCfg pLoraCfg;
 //调试用	 */
 
 	delay_init();	    	//延时函数初始化,通过Systick中断实现1ms延时功能  
@@ -190,10 +190,10 @@ int main(void)
  */
 int Task_Processing(void)
  {
-      int i = 0;
+      int i,j = 0;
 	    char cClientID[64];
 	    int iRet = 0;
-	    int times = 5;
+	    int times = 10;
  	    unsigned long lastPing,lastReport;
 	 	  static int errCnt = 0;
 	   	MqttMessageStruct  MessageBuff;
@@ -214,6 +214,7 @@ int Task_Processing(void)
 			int ilen = 0;
 			ParseMqttcmdStruct parsebuf;
 
+			sendInterval = gDevInfo.iReportInterval;
 			sprintf(cClientID,"%s@@@%s",gDevInfo.cMqttGroup,gDevInfo.cDeviceId);
 			if(0 == CC_EC20_4G.MQTT_ConnectState)
 			{
@@ -223,7 +224,7 @@ int Task_Processing(void)
 							times--;
 							if( times == 0)
 							{
-	//							Reset_4G_Device();
+								goto leave;
 							}
 					}while(iRet < 9);
 					if(EC20_Conn1(gMqttCfg.ServerAddr, gMqttCfg.iPort) == 1)
@@ -231,15 +232,17 @@ int Task_Processing(void)
 						 OLED_ShowString(44, 36, "已连接", OLED_8X16);						
 						 OLED_Update();
 						 printf("EC20_Conn1l连接成功\r\n");
-						FeedDog();
+						 FeedDog();
 					}
 					else{
-	//						Reset_4G_Device();
 							OLED_ShowString(44, 36, "未连接", OLED_8X16);						
 							OLED_Update();	
 							FeedDog();						
 					}			
-					MQTT_Connect(cClientID,600,0,cClientID,gMqttCfg.PassWord,0,NULL,NULL);	
+					if(MQTT_Connect(cClientID,600,0,cClientID,gMqttCfg.PassWord,0,NULL,NULL) < 0)
+					{
+						goto leave;			
+					}
 					
 					//连接成功，先发一次数据
 					Messagebuf.cBegin = MESSAGEHEAD;
@@ -260,12 +263,16 @@ int Task_Processing(void)
 					Messagebuf.CRC16 = 0;
 					MyRTC_ReadTime(&myrtc_time);
 					Messagebuf.uiTimeStamp =myrtc_time.rtc_time_stamp;
-					MessageOrderToMQTT(&Messagebuf,msgBuf,&ilen);
-					PublishMsg2(cMyTopic,msgBuf,ilen);
-
-//				MQTT_Disconnect();
+					if(MessageOrderToMQTT(&Messagebuf,msgBuf,&ilen) == 0)
+					{
+							if(PublishMsg2(cMyTopic,msgBuf,ilen) != 0)
+							{
+									printf("first send data fail\r\n");
+									return -1;
+							}
+					}		
+					
 			}
-
 				
 //	 		 ReadDevInfo(&DevInfobuff);
 //	     if(LogResult != 1)
@@ -340,6 +347,37 @@ int Task_Processing(void)
 						OLED_Update();
 						
 					}
+					if ((g_Uptime%65 == 0) && (g_Uptime != lastPing)&& flag == 1)//65
+					{
+						lastPing = g_Uptime;
+						flag = 0;
+						printf("g_Uptime = %ld  lastPing= %ld !!!65S!!!!!!!!!!!!!!!!\r\n",g_Uptime,lastPing);
+						MQTT_Ping();
+						iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
+						if (iRet >= 0)
+						{		
+								printf("MQTT Ping！！！！！！！！！！！！！......errCnt = %d\r\n",errCnt);
+								errCnt = 0;	
+						}
+						printf("MQTT Ping......errCnt = %d\r\n",errCnt);
+						if (errCnt++ >= 5)
+						{
+							printf("Error:Mqtt disconnect....\r\n");
+							//todo:硬复位4G模块
+							while(g_Uptime-lastPing <4);
+						}
+					}
+						
+//						printf("MQTT Ping......!!!!!!!!!!!!!!!!\r\n");	
+//						printf("errCnt!!!!!!!!!!!!!!!! = %d\r\n",errCnt);
+						
+//						if (errCnt >= 5)
+//						{
+//							printf("Error:Mqtt disconnect....\r\n");
+//							Reset_4G_Device();
+//							CC_EC20_4G.MQTT_ConnectState = 0;
+//						}
+
 //					if ((g_Uptime%65 == 0) && (g_Uptime != lastPing)&& flag == 1)//65
 //					{
 //						lastPing = g_Uptime;
@@ -412,32 +450,52 @@ int Task_Processing(void)
 								memcpy(Messagebuf.cJsonMessage,cJsonMessagebuff,strlen((const char*)cJsonMessagebuff)+1);
 								Messagebuf.CRC16 = 0;
 								MyRTC_ReadTime(&myrtc_time);
-								Messagebuf.uiTimeStamp =myrtc_time.rtc_time_stamp;
-								MessageOrderToMQTT(&Messagebuf,msgBuf,&ilen);
-								FeedDog();							
-								PublishMsg2(cMyTopic,msgBuf,ilen);
-								iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
-								if (iRet >= 0)
-								{				
-										if(Parse_Message_From_Server((char*)mqttRecv,sizeof(mqttRecv),&MessageBuff) == -1)
+								Messagebuf.uiTimeStamp =myrtc_time.rtc_time_stamp;	
+								if(MessageOrderToMQTT(&Messagebuf,msgBuf,&ilen) == 0)
+								{
+										if(PublishMsg2(cMyTopic,msgBuf,ilen) != 0)
 										{
-												printf("Parse_Message_From_Server 接收到无效的报文 \r\n");
+												printf("send data fail\r\n");
 												return -1;
 										}
-										if(strncmp(MessageBuff.deviceNO,Messagebuf.deviceNO,strlen(Messagebuf.deviceNO)) == 0 || MessageBuff.iFunctionCode == Messagebuf.iFunctionCode)
-										{
-												Parse_Mqttcmd((uint8_t*)MessageBuff.cJsonMessage,MessageBuff.iFunctionCode,&parsebuf);
+										
+										iRet = MQTTPacket_read(mqttRecv, sizeof(mqttRecv), transport_getdata);
+					
+										if (iRet >= 0)
+										{		
+												printf("MQTTPacket result:%d\r\n",iRet);
+												errCnt = 0;
+
+												if(Parse_Message_From_Server((char*)mqttRecv,sizeof(mqttRecv),&MessageBuff) == -1)
+												{
+														printf("Parse_Message_From_Server 接收到无效的报文 \r\n");
+														return -1;
+												}
+												if(strncmp(MessageBuff.deviceNO,Messagebuf.deviceNO,strlen(Messagebuf.deviceNO)) == 0 || MessageBuff.iFunctionCode == Messagebuf.iFunctionCode)
+												{
+														Parse_Mqttcmd((uint8_t*)MessageBuff.cJsonMessage,MessageBuff.iFunctionCode,&parsebuf);
+												}
 										}
-								}
-									
+										
+										
+										
+								}	
+												
 
 					}
-					
+	
 //					Processing_Message(cMyTopic);
 
-				
 		return 0;
- 
+leave:		
+			for(i=0; i<4000; i++)
+			{ 
+
+				for(j=0; j<6000; j++)
+					;
+			}
+      return -1;
+				
  }
  
  
