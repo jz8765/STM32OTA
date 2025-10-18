@@ -70,11 +70,6 @@ void delayms(int ms)
 	int j=0;
 	for(i=0; i<ms; i++)
 	{ 
-		if(i >= 100)
-		{
-			FeedDog();
-		
-		}
 		for(j=0; j<6000; j++)
 			;
 	}
@@ -130,10 +125,17 @@ void IIC_SendOneByte(u8 addr)
 u8 IIC_RecvOneByte(void)
 {
 	u8 data=0;
+	int i = 0;
 	I2C_AcknowledgeConfig(I2C2,ENABLE);//使能应答
-	  while(!I2C_CheckEvent(I2C2, I2C_FLAG_RXNE&0xFFFFFF))//等待数据
+	while(!I2C_CheckEvent(I2C2, I2C_FLAG_RXNE&0xFFFFFF))//等待数据
   {  
-			FeedDog();		
+		FeedDog();		
+		delayms(10);
+		if (i++ >100)
+		{
+			printf("ERROR:EEPROM Read timeout....\r\n");
+			break;
+		}
   }
 	data=I2C_ReceiveData(I2C2);//接收数据	
 	I2C_AcknowledgeConfig(I2C2,DISABLE);//关闭应答使能
@@ -333,5 +335,6 @@ void AT24C08_WriteByte(u16 addr,u16 len,u8 *buffer)
 			len-=page_byte;//得到剩余没有写完的长度
 			if(len>16)page_byte=16;
 			else page_byte=len; //一次可以写完
+			FeedDog();
 		}
 }

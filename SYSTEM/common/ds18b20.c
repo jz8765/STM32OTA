@@ -5,21 +5,7 @@
 #include "ds18b20.h"
 
 
-void Delay_us(uint32_t nus)
-{
-  uint32_t tickStart, tickCur, tickCnt;
-  uint32_t tickMax = SysTick->LOAD;
-  uint32_t udelay_value = (SysTick->LOAD/1000)*nus;
 
-  tickStart = SysTick->VAL;
-  while(1)
-  {
-    tickCur = SysTick->VAL;
-    tickCnt = (tickStart < tickCur) ? (tickMax+tickStart-tickCur) : (tickStart-tickCur);
-    if (tickCnt > udelay_value)
-      break;
-  }
-}
 
 const unsigned char  CrcTable [256]={
 0,  94, 188,  226,  97,  63,  221,  131,  194,  156,  126,  32,  163,  253,  31,  65,
@@ -197,13 +183,13 @@ void Config18b20 (int Temp_Upper_Limit,int Temp_Lower_Limit,int Temp_Resolution)
      WriteByte(0xcc);  //skip rom
      WriteByte(0x48);  //保存设定值
 		 GPIO_WriteBit(DS18B20_GPIO, DS18B20_PIN,Bit_SET);
-		 delay_ms (15);
+		 vTaskDelay (15);
 
      Init18b20();
      WriteByte(0xcc);  //skip rom
      WriteByte(0xb8);  //回调设定值
 		 while(GPIO_ReadInputDataBit(DS18B20_GPIO ,DS18B20_PIN)== 0);
-		 delay_ms (10);
+		 vTaskDelay (10);
 }
 
 /************************************************************
@@ -241,7 +227,6 @@ float DS18B20_Get_Temp(void)
 		short s_tem;
 	  float f_tem;
 		unsigned char buff[10];
-//	  ReadID(buff);
 
 		if(Init18b20() != 1)
 		{
@@ -250,7 +235,7 @@ float DS18B20_Get_Temp(void)
 		}
 		WriteByte(0xcc);   //skip rom
 	  WriteByte(0x44);   //Temperature convert
-		delay_ms(20);
+		vTaskDelay(20);
 		
 		
 		if(Init18b20() != 1)
@@ -266,7 +251,7 @@ float DS18B20_Get_Temp(void)
 		{
 			return -1;
 		}
-		printf("CRC = %x \r\n",Temp_CRC(9,buff));
+		printf("DS18B20_Get_Temp CRC = %x \r\n",Temp_CRC(9,buff));
 //		for(int i = 0; i < 9; i++)
 //		{
 //		
@@ -285,7 +270,7 @@ float DS18B20_Get_Temp(void)
 			f_tem = (s_tem*0.625);
 
 		
-		
+		printf("DS18B20_Get_Temp  = %f\r\n",f_tem);
 		
 		return f_tem / 10.0;
 	

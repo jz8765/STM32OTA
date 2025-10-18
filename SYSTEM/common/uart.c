@@ -45,14 +45,14 @@ void HAL_UART3_RxCpltCallback(void)
 {
 		Uart3RxFlag=0x55;//接收标志置位
 		Uart3IntRxbuf[Uart3RxIndex]= USART_ReceiveData(USART3);//数据写入缓冲区
-			//printf("recvByte:%02X rxIdx:%d\r\n",Uart3IntRxbuf[Uart3RxIndex],Uart3RxIndex);
+		//printf("recvByte:%02X rxIdx:%d\r\n",Uart3IntRxbuf[Uart3RxIndex],Uart3RxIndex);
 		Uart3RxIndex++;//记载数目加1
 		if(Uart3RxIndex>=UART3_BUFF_LEN)//缓冲区是512字节，如果存满，归零
 		{
 			//printf("Uart3RxIndex clear0.\r\n");
 			Uart3RxIndex=0;
 		}
-		  USART_ITConfig(USART3, USART_IT_RXNE, ENABLE);//接收中断打开
+		USART_ITConfig(USART3, USART_IT_RXNE, ENABLE);//接收中断打开
 }
 
 //1ms 调用一次，用来判断是否收完一帧
@@ -128,7 +128,8 @@ void USART3_NVIC_Configuration(void)
   NVIC_InitTypeDef NVIC_InitStructure;
 
   /* Configure the NVIC Preemption Priority Bits */  
-  NVIC_PriorityGroupConfig(NVIC_PriorityGroup_0);
+  //NVIC_PriorityGroupConfig(NVIC_PriorityGroup_0); 
+  NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4); //0级过高导致多任务无法响应
   
   /* Enable the USART1 Interrupt */
   NVIC_InitStructure.NVIC_IRQChannel = USART3_IRQn;
@@ -163,7 +164,7 @@ int usart3_send(unsigned char* pBuff, int iLen)
 	{
 		USART_ClearFlag(USART3, USART_FLAG_TC);
 		USART_SendData(USART3, pBuff[i]);
-		//printf("send:%c\n",pBuff[i]);
+//		printf("send:%c\r\n",pBuff[i]);
 		while (RESET == USART_GetFlagStatus(USART3, USART_FLAG_TC));//发送完成判断
 	}
 	return i;
@@ -176,16 +177,18 @@ char* usart3_recv(int timeout, char* expStr)
 	int iLoopCnt = timeout/10;
 	for(i=0; i<iLoopCnt; i++)
 	{
-		delay_ms(10);
+		FeedDog();
+		vTaskDelay(10);
 		if(Uart3_RecvFlag()==1)//如果接收到串口数据
 		{
-			//printf("recv cmd:%s\n",(char*)Uart3Rxbuf);
+			//printf("------recv cmd:%s\n",(char*)Uart3Rxbuf);
 			if (strstr((char*)Uart3Rxbuf,expStr)){
 				return (char*)Uart3Rxbuf;
 			}
 		}
 	}
-	return NULL;
+	printf("\n timeout=%d,want=%s,recv=%s\n",timeout,expStr,Uart3Rxbuf);
+	return (char*)Uart3Rxbuf;
 }
 
 

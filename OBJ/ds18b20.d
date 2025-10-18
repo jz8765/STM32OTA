@@ -31,3 +31,4 @@
 ..\obj\ds18b20.o: ..\STM32F10x_FWLib\inc\stm32f10x_wwdg.h
 ..\obj\ds18b20.o: ..\STM32F10x_FWLib\inc\misc.h
 ..\obj\ds18b20.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+..\obj\ds18b20.o: ..\SYSTEM\common\ds18b20.h

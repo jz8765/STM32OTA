@@ -69,13 +69,14 @@ void UsageFault_Handler(void)
   }
 }
  
-void SVC_Handler(void)
-{
-}
- 
 void DebugMon_Handler(void)
 {
 }
+
+/*void SVC_Handler(void)
+{
+}
+ 
  
 void PendSV_Handler(void)
 {
@@ -87,7 +88,7 @@ void SysTick_Handler(void)
 	UART3_RecvDealwith();//1ms调用查询一次是否有新数据
 	UART1_RecvDealwith();
 }
-
+*/
 void USART3_IRQHandler(void)
 {
   if(USART_GetITStatus(USART3, USART_IT_RXNE) != RESET)//判断是否中断接收

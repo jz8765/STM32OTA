@@ -15,6 +15,36 @@ extern uint16_t g_uart2_recv_len;
 extern uint8_t g_uart2_buff[128];
 
 uint8_t gFlagMaster =0;
+void Test24C64RW()
+{
+	char buf[32]="0123456789ABCDEF0123456789ABCDEF";
+	int i=0;int j=0;
+	u8 gFlagMaster =AT24C08_ReadOneByte(0x1FF0);
+	for(i=0;i<8*1024/16;i++)
+	{
+		AT24C08_WriteByte(i*16,16,buf+((j++)%15));
+		//AT24C08_WriteByte(i*16,16,buf+gFlagMaster%15);
+	}
+	buf[16]=0;
+	for(i=0;i<8*1024/16;i++)
+	{
+		AT24C08_ReadByte(i*16,16,buf);
+		printf("%s\n",buf);
+	}
+}
+void Test24C64()
+{
+	//24C64测试
+	MQTTCfg pMqttCfg;
+	pMqttCfg.iPort = 1883;
+	strcpy(pMqttCfg.ServerAddr,"mqtt.ydxf.net");
+	strcpy(pMqttCfg.UserName,"GID_Equip@@@e_100_000121");
+	strcpy(pMqttCfg.PassWord,"123456");
+	WriteServerCfg(&pMqttCfg);
+    //I2C_EE_WriteBuffer(write_data,0,5);
+	//delayms(10);
+	//I2C_EE_ReadBuffer(read_data,0,5);
+}
 /*
 写MQTT服务器配置信息
 pMqttCfg:服务器配置信息
@@ -32,51 +62,60 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 	
 			if(pMqttCfgbuf == NULL)
 			{
-					return -1;
+				printf("%s:%d\r\n",__func__,__LINE__);
+				return -1;
 			}
-			
+			printf("%s:%d\r\n",__func__,__LINE__);
 		addr =MQTTCfg24C08addr; 
 
 //存储服务器地址
 		tmp = strlen(pMqttCfgbuf->ServerAddr);
 		if(tmp > ADDR_LEN-1)
 		{	
+			printf("%s:%d\r\n",__func__,__LINE__);
 			return -1;
 		}
+		printf("%s:%d\r\n",__func__,__LINE__);
 		buffer[0] = tmp;
 		for(i = 0;i < tmp;i++)
 		{			
 				buffer[i+1] = pMqttCfgbuf->ServerAddr[i];	
 		}
 	  AT24C08_WriteByte(addr, tmp+1,buffer);		
-
+		printf("%s:%d\r\n",__func__,__LINE__);
 //存储服务器端口号
-			addr += sizeof(pMqttCfgbuf->ServerAddr);
-			memset(buffer,0,sizeof(buffer));
-			if(pMqttCfgbuf->iPort < 0)
-			{
-					return -1;
-			}
-			for(i = 0; i<sizeof(pMqttCfgbuf->iPort); i++)
-			{ 
-				tmp = pMqttCfgbuf->iPort;
-				buffer[i] = ((tmp & (0xFF000000 >> 8*i)) >> (24-8*i));
-			}
-			AT24C08_WriteByte(addr,sizeof(pMqttCfgbuf->iPort),buffer);
-
+		addr += sizeof(pMqttCfgbuf->ServerAddr);
+		memset(buffer,0,sizeof(buffer));
+		if(pMqttCfgbuf->iPort < 0)
+		{
+			printf("%s:%d\r\n",__func__,__LINE__);
+			return -1;
+		}
+		printf("%s:%d\r\n",__func__,__LINE__);
+		for(i = 0; i<sizeof(pMqttCfgbuf->iPort); i++)
+		{ 
+			tmp = pMqttCfgbuf->iPort;
+			buffer[i] = ((tmp & (0xFF000000 >> 8*i)) >> (24-8*i));
+		}
+		printf("%s:%d\r\n",__func__,__LINE__);
+		AT24C08_WriteByte(addr,sizeof(pMqttCfgbuf->iPort),buffer);
+		printf("%s:%d\r\n",__func__,__LINE__);
 //存储用户名
-			addr += sizeof(pMqttCfgbuf->iPort);
-			tmp = strlen(pMqttCfgbuf->UserName);
-			memset(buffer,0,sizeof(buffer));
-			if(tmp > SEC_INFO_LEN-1)
-			{
-					return -1;
-			}
-			buffer[0] = tmp;
-			for(i = 0;i < tmp;i++)
-			{
-					buffer[i+1] = pMqttCfgbuf->UserName[i];
-			}
+		addr += sizeof(pMqttCfgbuf->iPort);
+		tmp = strlen(pMqttCfgbuf->UserName);
+		memset(buffer,0,sizeof(buffer));
+		if(tmp > SEC_INFO_LEN-1)
+		{
+			printf("%s:%d\r\n",__func__,__LINE__);
+			return -1;
+		}
+		printf("%s:%d\r\n",__func__,__LINE__);
+		buffer[0] = tmp;
+		for(i = 0;i < tmp;i++)
+		{
+				buffer[i+1] = pMqttCfgbuf->UserName[i];
+		}
+		printf("%s:%d\r\n",__func__,__LINE__);
 		AT24C08_WriteByte(addr, tmp+1,buffer);		
 
 
@@ -84,10 +123,13 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 		addr += sizeof(pMqttCfgbuf->UserName);
 		tmp = strlen(pMqttCfgbuf->PassWord);
 		memset(buffer,0,sizeof(buffer));
+
 		if(tmp > SEC_INFO_LEN-1)
 		{
-					return -1;
+			printf("%s:%d\r\n",__func__,__LINE__);
+			return -1;
 		}
+		printf("%s:%d\r\n",__func__,__LINE__);
     buffer[0] = tmp;
 		for(i = 0;i < tmp;i++)
 		{
@@ -100,7 +142,8 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 		memset(buffer,0,sizeof(buffer));
 		if(tmp > 31)
 		{
-					return -1;
+			printf("%s:%d\r\n",__func__,__LINE__);
+			return -1;
 		}
 		buffer[0] = tmp;
 		for(i = 0;i < tmp;i++)
@@ -114,7 +157,8 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 		memset(buffer,0,sizeof(buffer));
 		if(tmp > 23)
 		{
-					return -1;
+			printf("%s:%d\r\n",__func__,__LINE__);
+			return -1;
 		}
 		buffer[0] = tmp;
 		for(i = 0;i < tmp;i++)
@@ -123,7 +167,7 @@ int WriteServerCfg(MQTTCfg *pMqttCfg)
 			
 		}	
 		AT24C08_WriteByte(addr, tmp+1,buffer);	
-
+		printf("%s:%d\r\n",__func__,__LINE__);
 	
 		return 0;
 
@@ -161,7 +205,7 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 			AT24C08_ReadByte(addr+1,tmp,Serverbuf);	
 		  Serverbuf[tmp] = '\0';
 			strncpy(pMqttCfgbuf->ServerAddr,(char*)Serverbuf,tmp);
-//			printf("读取服务器地址：IP = %s \r\n",pMqttCfgbuf->ServerAddr);	
+			//printf("读取服务器地址：IP = %s \r\n",pMqttCfgbuf->ServerAddr);	
 		
 //读取服务器端口号
 		  addr += sizeof(pMqttCfgbuf->ServerAddr);
@@ -186,7 +230,7 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 			Serverbuf[tmp] = '\0';
 			strncpy(pMqttCfgbuf->UserName,(char*)Serverbuf,tmp);
 
-//			printf("读取用户名 = %s  \r\n",pMqttCfgbuf->UserName);	
+			//printf("读取用户名 = %s  \r\n",pMqttCfgbuf->UserName);	
 
 
 //读取密码	
@@ -223,7 +267,7 @@ int ReadServerCfg(MQTTCfg *pMqttCfg)
 			if(tmp > 24)
 			{
 				return -1;
-			}	
+			}
 			memset(Serverbuf,0,sizeof(Serverbuf));
 			AT24C08_ReadByte(addr+1,tmp,Serverbuf);
 			Serverbuf[tmp] = '\0';
@@ -257,7 +301,6 @@ int WriteDevInfo(DevInfo *pDevInfo)
 		int isalvenum= 0;
 		u8 DeviceNObuf[16][16] = {0};
 
-		
 		if(pDevInfo == NULL)
 		{
 			return -1;
@@ -265,7 +308,7 @@ int WriteDevInfo(DevInfo *pDevInfo)
 		addr = DevInfo24C08addr;
 //存储设备ID	
 		tmp = strlen(pDevInfobuf->cDeviceId);
-		if(tmp >= 16)//目前预留给设备ID16字节，如果扩充则更改
+		if((tmp >= 16) && (pDevInfobuf->cDeviceId[0] != 0xFF))//目前预留给设备ID16字节，如果扩充则更改.0XFF表示EEPROM还没有被写过，是第一次写
 		{
 				return -1;
 		
@@ -275,8 +318,7 @@ int WriteDevInfo(DevInfo *pDevInfo)
 		{
 				buffer[i+1] = pDevInfobuf->cDeviceId[i];	
 		}
-					
-				AT24C08_WriteByte(addr, strlen((char*)pDevInfobuf->cDeviceId)+1,buffer);
+		AT24C08_WriteByte(addr, strlen((char*)pDevInfobuf->cDeviceId)+1,buffer);
 //		printf("写cDeviceId = %s  %d  %d\r\n",buffer,buffer[0],sizeof(pDevInfobuf->cDeviceId));
 				
 //存储数据上报时间
@@ -294,19 +336,16 @@ int WriteDevInfo(DevInfo *pDevInfo)
 //			printf("写iReportInterval = %d  \r\n",pDevInfobuf->iReportInterval);
 				AT24C08_WriteByte(addr,sizeof(pDevInfobuf->iReportInterval),buffer);
 		
-		
 		  
 //存储主设备
 			addr += sizeof(pDevInfobuf->iReportInterval);
 			AT24C08_WriteByte(addr,sizeof(pDevInfobuf->iIsMaster),&pDevInfobuf->iIsMaster);
 //printf("写iIsMaster = %d\r\n",pDevInfobuf->iIsMaster);
-	
 //保留字节里用161字节存储10个从设备的ID和设备个数
 //存储从设备ID个数
 			addr += sizeof(pDevInfobuf->iIsMaster);
 			AT24C08_WriteByte(addr,sizeof(pDevInfobuf->cSlaveNum),(u8*)&pDevInfobuf->cSlaveNum);
 //			printf("写cSlaveNum = %d\r\n",pDevInfobuf->cSlaveNum);
-
 //主设备存储10个从设备ID号
 			addr += sizeof(pDevInfobuf->cSlaveNum);
 			isalvenum = pDevInfobuf->cSlaveNum;
@@ -329,19 +368,20 @@ int WriteDevInfo(DevInfo *pDevInfo)
 							}
 							AT24C08_WriteByte(addr,tmp+1,DeviceNObuf[i]);//addr+sizeof(pDevInfobuf->cSlaveDeviceId[i])*i
 							addr += sizeof(pDevInfobuf->cSlaveDeviceId[i]);
-							delay_ms(10);
+							vTaskDelay(10);
 					}				
 			
 			}			
 //写mqttGroup
 			memset(buffer,0,sizeof(buffer));
 			tmp = strlen(pDevInfobuf->cMqttGroup);
-			if(tmp > 15)
+			if((tmp > 15) && (pDevInfobuf->cMqttGroup[0] != 0xFF))
 			{
 					printf("MQTT组ID长度过长\r\n");
 					return -1;
 
 			}
+			printf("%s:%d\r\n",__func__,__LINE__);
 			buffer[0] = tmp;
 			for(i = 0;i < tmp;i++)
 			{
@@ -351,7 +391,7 @@ int WriteDevInfo(DevInfo *pDevInfo)
 			
 //			printf("cMqttGroup =%s %d    %d\r\n",&buffer[1],buffer[0],sizeof(pDevInfobuf->cSlaveDeviceId));
 			
-					
+					printf("%s:%d\r\n",__func__,__LINE__);
 				return 0;
 }
 
@@ -390,7 +430,7 @@ int ReadDevInfo(DevInfo *pDevInfo)
 		memset(cDeviceIdbuf,0,sizeof(cDeviceIdbuf));
 	  AT24C08_ReadByte(addr+1,tmp,cDeviceIdbuf);
 		cDeviceIdbuf[tmp] ='\0';
-		strcpy(pDevInfobuf->cDeviceId,(char*)cDeviceIdbuf);
+		strncpy(pDevInfobuf->cDeviceId,(char*)cDeviceIdbuf,18);//不限定大小会导致溢出的硬件错误
 //		printf("读 DcDeviceId  = %s , %d\r\n",cDeviceIdbuf,tmp);
 
 		

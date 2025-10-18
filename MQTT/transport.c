@@ -61,18 +61,21 @@ int MQTT_Ping(void)
 
 int MQTT_GETData(unsigned char* dst, int len)
 {
-	
+	//int i;
+	vTaskDelay(300);//去掉这处延时，会导致接收节奏混乱
 	int datalen = getDataLen();
 	//printf("USART3 PARSE BEGIN:%d\r\n",Uart3ParseBegin);
 	if (datalen >= len){
 		if(Uart3ParseBegin+len < UART3_BUFF_LEN){
 			memcpy(dst, (void*)(Uart3IntRxbuf+Uart3ParseBegin), len);
 			Uart3ParseBegin += len;
+			
 		}
 		else{
 			memcpy(dst, (void*)(Uart3IntRxbuf+Uart3ParseBegin), UART3_BUFF_LEN-Uart3ParseBegin);
 			memcpy(dst+UART3_BUFF_LEN-Uart3ParseBegin, (void*)Uart3IntRxbuf, (Uart3ParseBegin+len)%UART3_BUFF_LEN);
 			Uart3ParseBegin = (Uart3ParseBegin+len)%UART3_BUFF_LEN;
+			
 		}
 		if((dst[0] == 0x0D) &&(dst[1] == 0x0A)){
 			char tmp[12] = "NO CARRIER";
@@ -80,6 +83,7 @@ int MQTT_GETData(unsigned char* dst, int len)
 				printf("EC20 Error:NO CARRIER!! Reconnect the TCP Connection..\r\n");
 				//WriteLog("TCP Closed:NO CARRIER");
 				MQTT_Disconnect();
+				while(1);//出现NO CARRIER 重启
 				//CC_EC20_4G.MQTT_ConnectState = 0;
 				
 				return -2;
@@ -158,6 +162,7 @@ int transport_close(int sock)
 int MQTT_Connect(char* clientId, unsigned short keepAliveInterval, unsigned char cleansession, char* username, char* password, char willflag, char* willTopic, char* willMsg)
 {
 	//连接MQTT
+	int iWaitCnt = 0;
 	tk_uint8 buff[BUFSIZE];//300B
 	tk_uint8 err;
 	MQTTPacket_connectData data = MQTTPacket_connectData_initializer;//连接参数
@@ -170,7 +175,7 @@ int MQTT_Connect(char* clientId, unsigned short keepAliveInterval, unsigned char
 	data.cleansession = cleansession;//重新连接之后是否保留以前信息 0不清除 1清除
 	data.username.cstring = username;//MQTT服务器用户名密码
 	data.password.cstring = password;
-	
+	printf("%s:%d\r\n",__func__,__LINE__);
 	//will
 	if (willflag){
 		data.willFlag = willflag;
@@ -179,15 +184,18 @@ int MQTT_Connect(char* clientId, unsigned short keepAliveInterval, unsigned char
 		data.will.retained = 1;
 		data.will.topicName.cstring = willTopic;
 	}
-					
 	ret = MQTTSerialize_connect(buff, BUFSIZE, &data);
 	//
 	ret = transport_sendPacketBuffer(buff, ret);
-	
-	while(Uart3RxIndex <4){				//连接的返回信息固定为4个字节，todo:要实现超时，不能死等
+	while(Uart3RxIndex <4){				//连接的返回信息固定为4个字节
 		//printf("RxLen:%d\r\n",Uart3RxIndex);
-		delay_ms(100);
+		vTaskDelay(100);
+		if (iWaitCnt++ > 30)//3秒超时以后，退出。
+		{
+			break;
+		}
 	}
+	printf("%s:%d\r\n",__func__,__LINE__);
 	
 	if (MQTTPacket_read(buff, BUFSIZE, transport_getdata) == CONNACK){
 		unsigned char sessionPresent, connack_rc;
@@ -201,4 +209,5 @@ int MQTT_Connect(char* clientId, unsigned short keepAliveInterval, unsigned char
 		}
 		return connack_rc;
 	}
+	return -1;
 }

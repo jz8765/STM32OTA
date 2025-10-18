@@ -30,10 +30,12 @@
 ..\obj\4g.o: ..\STM32F10x_FWLib\inc\stm32f10x_usart.h
 ..\obj\4g.o: ..\STM32F10x_FWLib\inc\stm32f10x_wwdg.h
 ..\obj\4g.o: ..\STM32F10x_FWLib\inc\misc.h
-..\obj\4g.o: ..\SYSTEM\common\uart.h
+..\obj\4g.o: ..\SYSTEM\common\protocol.h
 ..\obj\4g.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+..\obj\4g.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\obj\4g.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
-..\obj\4g.o: ..\SYSTEM\delay\delay.h
+..\obj\4g.o: ..\SYSTEM\common\config.h
+..\obj\4g.o: ..\MQTT\transport.h
 ..\obj\4g.o: ..\MQTT\MQTTPacket.h
 ..\obj\4g.o: ..\MQTT\MQTTConnect.h
 ..\obj\4g.o: ..\MQTT\MQTTPacket.h
@@ -42,3 +44,9 @@
 ..\obj\4g.o: ..\MQTT\MQTTUnsubscribe.h
 ..\obj\4g.o: ..\MQTT\MQTTFormat.h
 ..\obj\4g.o: ..\MQTT\StackTrace.h
+..\obj\4g.o: ..\SYSTEM\common\uart.h
+..\obj\4g.o: ..\SYSTEM\delay\delay.h
+..\obj\4g.o: ..\MQTT\transport.h
+..\obj\4g.o: ..\SYSTEM\common\myrtc.h
+..\obj\4g.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\time.h
+..\obj\4g.o: ..\SYSTEM\common\wdt.h

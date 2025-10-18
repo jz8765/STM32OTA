@@ -3,8 +3,8 @@
 #include "sys.h"  
 
 void delay_init(void);
-void delay_ms(__IO uint32_t  nTime);
-
+void vTaskDelay(__IO uint32_t  nTime);
+void Delay_us(uint32_t nus);
 #endif
 
 

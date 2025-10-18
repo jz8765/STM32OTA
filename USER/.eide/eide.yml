@@ -1,0 +1,311 @@
+version: "4.1"
+name: OTA
+type: ARM
+deviceName: null
+packDir: null
+srcDirs: []
+virtualFolder:
+  name: <virtual_root>
+  files: []
+  folders:
+    - name: USER
+      files:
+        - path: main.c
+        - path: stm32f10x_it.c
+        - path: system_stm32f10x.c
+        - path: FreeRTOSConfig.h
+        - path: md5.c
+        - path: md5.h
+        - path: ../../RTOS/USER/OTA.c
+        - path: ../../RTOS/USER/OTA.h
+      folders: []
+    - name: SYSTEM
+      files:
+        - path: ../SYSTEM/delay/delay.c
+        - path: ../SYSTEM/sys/sys.c
+        - path: ../SYSTEM/common/uart.h
+        - path: ../SYSTEM/common/uart.c
+        - path: ../SYSTEM/common/24C08.c
+        - path: ../SYSTEM/common/24C08.h
+        - path: ../SYSTEM/common/adc.c
+        - path: ../SYSTEM/common/adc.h
+        - path: ../SYSTEM/common/gpio.c
+        - path: ../SYSTEM/common/gpio.h
+        - path: ../SYSTEM/common/lora.c
+        - path: ../SYSTEM/common/lora.h
+        - path: ../SYSTEM/common/wdt.c
+        - path: ../SYSTEM/common/wdt.h
+        - path: ../SYSTEM/common/ds18b20.c
+        - path: ../SYSTEM/common/ds18b20.h
+        - path: ../SYSTEM/common/config.c
+        - path: ../SYSTEM/common/config.h
+        - path: ../SYSTEM/common/led.c
+        - path: ../SYSTEM/common/led.h
+        - path: ../SYSTEM/common/myrtc.c
+        - path: ../SYSTEM/common/myrtc.h
+        - path: ../SYSTEM/common/protocol.c
+        - path: ../SYSTEM/common/protocol.h
+        - path: ../SYSTEM/common/relay.c
+        - path: ../SYSTEM/common/relay.h
+        - path: ../SYSTEM/common/switching.c
+        - path: ../SYSTEM/common/switching.h
+        - path: ../SYSTEM/common/cJSON.c
+        - path: ../SYSTEM/common/cJSON.h
+        - path: ../SYSTEM/common/OLED.c
+        - path: ../SYSTEM/common/OLED.h
+        - path: ../SYSTEM/common/OLED_Data.c
+        - path: ../SYSTEM/common/OLED_Data.h
+        - path: ../SYSTEM/common/key.c
+        - path: ../SYSTEM/common/key.h
+        - path: ../SYSTEM/common/menushow.c
+        - path: ../SYSTEM/common/menushow.h
+        - path: ../../RTOS/SYSTEM/common/4G.h
+        - path: ../../RTOS/SYSTEM/common/4G.c
+      folders: []
+    - name: CORE
+      files:
+        - path: ../CORE/core_cm3.c
+        - path: ../CORE/startup_stm32f10x_hd.s
+      folders: []
+    - name: FWLib
+      files:
+        - path: ../STM32F10x_FWLib/src/stm32f10x_gpio.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_rcc.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_usart.c
+        - path: ../STM32F10x_FWLib/src/misc.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_tim.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_adc.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_flash.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_dma.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_exti.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_dac.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_can.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_i2c.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_iwdg.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_pwr.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_rtc.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_sdio.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_spi.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_wwdg.c
+        - path: ../STM32F10x_FWLib/src/stm32f10x_bkp.c
+      folders: []
+    - name: README
+      files:
+        - path: 实验说明.TXT
+        - path: ../pin.txt
+      folders: []
+    - name: MQTT
+      files:
+        - path: ../MQTT/CmdHandler.c
+        - path: ../MQTT/CmdHandler.h
+        - path: ../MQTT/MQTTConnect.h
+        - path: ../MQTT/MQTTConnectClient.c
+        - path: ../MQTT/MQTTDeserializePublish.c
+        - path: ../MQTT/MQTTFormat.c
+        - path: ../MQTT/MQTTFormat.h
+        - path: ../MQTT/MQTTPacket.c
+        - path: ../MQTT/MQTTPacket.h
+        - path: ../MQTT/MQTTPublish.h
+        - path: ../MQTT/MQTTSerializePublish.c
+        - path: ../MQTT/MQTTSubscribe.h
+        - path: ../MQTT/MQTTSubscribeClient.c
+        - path: ../MQTT/MQTTSubscribeServer.c
+        - path: ../MQTT/MQTTUnsubscribe.h
+        - path: ../MQTT/MQTTUnsubscribeClient.c
+        - path: ../MQTT/MQTTUnsubscribeServer.c
+        - path: ../MQTT/StackTrace.h
+        - path: ../MQTT/transport.c
+        - path: ../MQTT/transport.h
+        - path: ../MQTT/type.h
+      folders: []
+    - name: sht30
+      files:
+        - path: sht30.c
+        - path: sht30.h
+        - path: myiic.c
+        - path: myiic.h
+      folders: []
+    - name: ADS1220
+      files:
+        - path: io_spi.c
+        - path: io_spi.h
+        - path: med_ADS1220.c
+        - path: med_ADS1220.h
+        - path: adc_spi.c
+        - path: adc_spi.h
+      folders: []
+    - name: FreeRTOS
+      files: []
+      folders:
+        - name: src
+          files:
+            - path: ../FreeRTOS/src/croutine.c
+            - path: ../FreeRTOS/src/event_groups.c
+            - path: ../FreeRTOS/src/list.c
+            - path: ../FreeRTOS/src/queue.c
+            - path: ../FreeRTOS/src/tasks.c
+            - path: ../FreeRTOS/src/timers.c
+          folders: []
+        - name: port
+          files:
+            - path: ../FreeRTOS/portable/RVDS/ARM_CM3/port.c
+            - path: ../FreeRTOS/portable/MemMang/heap_4.c
+          folders: []
+dependenceList: []
+outDir: build
+miscInfo:
+  uid: 12871a4118bcf3139e8e35df9a7f90e1
+targets:
+  OTA:
+    cppPreprocessAttrs:
+      defineList:
+        - STM32F10X_HD
+        - USE_STDPERIPH_DRIVER
+      incList:
+        - ../SYSTEM/delay
+        - ../SYSTEM/sys
+        - ../SYSTEM/usart
+        - .
+        - ../STM32F10x_FWLib/inc
+        - ../CORE
+        - ../Source
+        - ../SYSTEM/common
+        - ../MQTT
+        - ../FreeRTOS/include
+        - ../FreeRTOS/portable/RVDS/ARM_CM3
+        - .cmsis/include
+        - RTE/_OTA
+      libList: []
+    excludeList: []
+    toolchain: AC5
+    toolchainConfigMap:
+      AC5:
+        archExtensions: ""
+        cpuType: Cortex-M3
+        floatingPointHardware: none
+        options:
+          version: 4
+          afterBuildTasks:
+            - name: "[Copy linker output for Keil User Commands]"
+              abortAfterFailed: true
+              command: mkdir ${KEIL_OUTPUT_DIR} & copy "${OutDir}\${ProjectName}.axf" "${KEIL_OUTPUT_DIR}\${ProjectName}.axf"
+              disable: false
+            - name: fromelf --bin -o "$L@L.bin" "#L"
+              abortAfterFailed: true
+              command: fromelf --bin -o "${KEIL_OUTPUT_DIR}\${ProjectName}.bin" "${KEIL_OUTPUT_DIR}\${ProjectName}.axf"
+              disable: false
+          asm-compiler: {}
+          beforeBuildTasks: []
+          c/cpp-compiler:
+            CXX_FLAGS: --gnu
+            C_FLAGS: --gnu
+            c99-mode: true
+            one-elf-section-per-function: true
+            optimization: level-0
+            warnings: unspecified
+          global:
+            output-debug-info: enable
+            use-microLIB: false
+          linker:
+            $outputTaskExcludes:
+              - .bin
+            output-format: elf
+            ro-base: "0x08000000"
+            rw-base: "0x20000000"
+            xo-base: ""
+        scatterFilePath: ""
+        storageLayout:
+          RAM:
+            - id: 1
+              isChecked: false
+              mem:
+                size: "0x0"
+                startAddr: "0x0"
+              noInit: false
+              tag: RAM
+            - id: 2
+              isChecked: false
+              mem:
+                size: "0x0"
+                startAddr: "0x0"
+              noInit: false
+              tag: RAM
+            - id: 3
+              isChecked: false
+              mem:
+                size: "0x0"
+                startAddr: "0x0"
+              noInit: false
+              tag: RAM
+            - id: 1
+              isChecked: true
+              mem:
+                size: "0xc000"
+                startAddr: "0x20000000"
+              noInit: false
+              tag: IRAM
+            - id: 2
+              isChecked: false
+              mem:
+                size: "0x0"
+                startAddr: "0x0"
+              noInit: false
+              tag: IRAM
+          ROM:
+            - id: 1
+              isChecked: false
+              isStartup: false
+              mem:
+                size: "0x0"
+                startAddr: "0x0"
+              tag: ROM
+            - id: 2
+              isChecked: false
+              isStartup: false
+              mem:
+                size: "0x0"
+                startAddr: "0x0"
+              tag: ROM
+            - id: 3
+              isChecked: false
+              isStartup: false
+              mem:
+                size: "0x0"
+                startAddr: "0x0"
+              tag: ROM
+            - id: 1
+              isChecked: true
+              isStartup: true
+              mem:
+                size: "0x18000"
+                startAddr: "0x8000000"
+              tag: IROM
+            - id: 2
+              isChecked: false
+              isStartup: false
+              mem:
+                size: "0x0"
+                startAddr: "0x0"
+              tag: IROM
+        useCustomScatterFile: false
+    uploadConfigMap:
+      JLink:
+        baseAddr: ""
+        bin: ""
+        cpuInfo:
+          cpuName: "null"
+          vendor: "null"
+        otherCmds: ""
+        proType: 1
+        speed: 8000
+      STLink:
+        address: "0x8000000"
+        bin: ""
+        elFile: None
+        optionBytes: .eide/ota.st.option.bytes.ini
+        otherCmds: ""
+        proType: SWD
+        resetMode: default
+        runAfterProgram: true
+        speed: 4000
+    uploader: STLink

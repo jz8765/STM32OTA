@@ -13,14 +13,15 @@
 extern int transport_sendPacketBuffer(/*int sock, */unsigned char* buf, int buflen);
 extern uint8_t Uart3Txbuf[UART3_BUFF_LEN];//发送缓冲
 char gGetinfoFlag = 1;//设备从服务器获取配置使能标志位。1 可以获取，0禁止获取。
-extern unsigned char mqttRecv[512];
+extern unsigned char mqttRecv[5];
+#define SINGLE_SUB_MSGID 1003
 
 char* SendATCmd(char* cmdBuff, int timeout, char* expStr)
 {
 	char* recv = NULL;
 	if(cmdBuff)
 	{
-		printf("send cmd:%s",cmdBuff);
+		//printf("send cmd:%s",cmdBuff);
 		Uart3Recv_Clear();//发送前清除一下接收缓存
 		usart3_send((unsigned char*)cmdBuff, strlen(cmdBuff));
 		recv = usart3_recv(timeout, expStr);
@@ -31,7 +32,7 @@ char* SendATCmd(char* cmdBuff, int timeout, char* expStr)
 	}
 	if(recv)
 	{
-		printf("recv cmd:%s",recv);
+		//printf("recv cmd:%s",recv);
 	}
 	return recv;
 }
@@ -50,9 +51,24 @@ uint16_t Init_4G(void)
 	Uart3ParseBegin = 0;
 	
 	GPIO_ResetBits(GPIOC,GPIO_Pin_0);//PC.0控制4G模块是否供电
-	delay_ms(300);
+	vTaskDelay(300);
+	FeedDog();
 	GPIO_SetBits(GPIOC,GPIO_Pin_0);
-	delay_ms(5000);
+	printf("4G init start 1\r\n");
+	vTaskDelay(1000);//延时5秒等待模块上电后稳定，否则会出现AT+CPIN?指令无响应
+	FeedDog();
+	printf("4G init start 2\r\n");
+	vTaskDelay(1000);
+	FeedDog();
+	printf("4G init start 3\r\n");
+	vTaskDelay(1000);
+	FeedDog();
+	printf("4G init start 4\r\n");
+	vTaskDelay(1000);
+	FeedDog();
+	printf("4G init start 5\r\n");
+	vTaskDelay(1000);
+	FeedDog();
 	
 	sprintf(cmdBuff, "AT\r\n");
 	recv = SendATCmd(cmdBuff,3000,"OK");
@@ -64,7 +80,6 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(400);
 	
 	sprintf(cmdBuff, "AT+CPIN?\r\n");
 	recv = SendATCmd(cmdBuff,3000,"+CPIN: READY");
@@ -76,7 +91,8 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(400);
+	//FeedDog();
+	//vTaskDelay(400);
 	
 	sprintf(cmdBuff, "AT+CREG?\r\n");
 	recv = SendATCmd(cmdBuff,6000,"+CREG: 0,1");
@@ -88,7 +104,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(400);
+	//vTaskDelay(400);
 //		sprintf(cmdBuff, "AT+CSQ?\r\n");
 //	recv = SendATCmd(cmdBuff,3000,"+CREG: 0,1");
 	sprintf(cmdBuff, "AT+QICSGP=1,1,\"CMNET\",\"\",\"\",1\r\n");
@@ -101,7 +117,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(400);
+	//vTaskDelay(400);
 	
 	sprintf(cmdBuff, "AT+QICLOSE=0\r\n");
 	recv = SendATCmd(cmdBuff,3000,"OK");
@@ -113,7 +129,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(400);
+	//vTaskDelay(400);
 	
 	sprintf(cmdBuff, "AT+COPS?\r\n");
 	recv = SendATCmd(cmdBuff,3000,"+COPS: 0,0");
@@ -125,7 +141,8 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(400);
+	//FeedDog();
+	//vTaskDelay(400);
 	
 	sprintf(cmdBuff, "AT+CCID\r\n");
 	recv = SendATCmd(cmdBuff,3000,"+CCID: ");
@@ -137,9 +154,10 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(400);
+	//vTaskDelay(400);
 	
-	
+		FeedDog();
+
 	sprintf(cmdBuff, "AT+QICLOSE=0\r\n");
 	recv = SendATCmd(cmdBuff,3000,"OK");
 	if (NULL != recv)
@@ -150,7 +168,8 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(400);
+	//vTaskDelay(400);
+	FeedDog();
 	
 	sprintf(cmdBuff, "AT+QIACT?\r\n");
 	recv = SendATCmd(cmdBuff,3000, "OK");
@@ -162,7 +181,7 @@ uint16_t Init_4G(void)
 	{
 		return initState;
 	}
-	delay_ms(400);
+	//vTaskDelay(400);
 	printf("initState:%d\r\n",initState);
 
 	return initState;
@@ -186,9 +205,25 @@ int PublishMsg2(char* topic, char* msg,int len)
 	MQTTString topicString = MQTTString_initializer;
 	topicString.cstring = topic;
 	iLen = MQTTSerialize_publish(Uart3Txbuf, UART3_BUFF_LEN, 0, 0, 0, 0, topicString, (unsigned char*)msg, len);
+	if(iLen <= 0)
+	{
+			return -1;
+	}
 	printf("MQTTSerialize_publish  = %s UART3_BUFF_LEN = %d len = %d iLen = %d\r\n",msg,UART3_BUFF_LEN,len,iLen);
 	transport_sendPacketBuffer(Uart3Txbuf,iLen);
 	return 0;
+}
+
+int Subscribe(char* topic)
+{
+	MQTTString topicString = MQTTString_initializer;
+	int ret = 0;
+	int req_qos = 0;
+	
+	topicString.cstring = (char*)topic;
+	ret = MQTTSerialize_subscribe(Uart3Txbuf, UART3_BUFF_LEN, 0, SINGLE_SUB_MSGID, 1, &topicString, &req_qos);
+	ret = transport_sendPacketBuffer(Uart3Txbuf, ret);
+	return ret;
 }
 
 int PublishLiquidInfo(float val, char* topic)
@@ -266,7 +301,7 @@ void Open_4G_Device(void)
 void Reset_4G_Device(void)
 {
 		GPIO_WriteBit(GPIOC, GPIO_Pin_0,Bit_RESET);
-		delay_ms(100);
+		vTaskDelay(100);
 		GPIO_WriteBit(GPIOC, GPIO_Pin_0,Bit_SET);
 }
 
@@ -497,6 +532,42 @@ int Send_Get_Deviceinfo_Req(char* topic,ParseMqttcmdStruct *pGetInfoResult)
 
 }
 
+int GetQOS()
+{
+	char* respond = SendATCmd("AT+CSQ\r\n",3000,"CSQ");
+	int i = 0;
+	int len = strlen(respond);
+	int iQOS = 0;
+	//printf("CSQ RESPOND:%s\r\n",respond);
+	for(i=0; i<len; i++)
+	{
+		if (respond[i] == ',')
+			break;
+		if ((respond[i] >= '0') && (respond[i]<= '9'))
+		{
+			iQOS = iQOS*10+respond[i]-'0';
+		}
+	}
+	//printf("GetQOS:%d\r\n",iQOS);
+	return iQOS;
+}
+
+int PublishMQTTMsg(char* topic, unsigned char* pData, int iDataLen)
+{
+	//topic:equip_req
+	char cmdBuff[128] = {0};
+	snprintf(cmdBuff,sizeof(cmdBuff),"AT+QMTPUBEX=0,0,0,0,\"%s\",%d\r\n",topic,iDataLen);
+	if (NULL != SendATCmd(cmdBuff,3000,">"))
+	{
+		usart3_send(pData,iDataLen);
+		return 0;
+	}
+	else
+	{
+		printf("%s:%d Publish MQTT Msg error.\r\n",__func__,__LINE__);
+		return -1;
+	}
+}
 
 
 

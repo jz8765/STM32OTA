@@ -34,3 +34,15 @@
 ..\obj\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 ..\obj\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 ..\obj\uart.o: ..\SYSTEM\common\uart.h
+..\obj\uart.o: ..\SYSTEM\common\protocol.h
+..\obj\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
+..\obj\uart.o: ..\SYSTEM\common\config.h
+..\obj\uart.o: ..\MQTT\transport.h
+..\obj\uart.o: ..\MQTT\MQTTPacket.h
+..\obj\uart.o: ..\MQTT\MQTTConnect.h
+..\obj\uart.o: ..\MQTT\MQTTPacket.h
+..\obj\uart.o: ..\MQTT\MQTTPublish.h
+..\obj\uart.o: ..\MQTT\MQTTSubscribe.h
+..\obj\uart.o: ..\MQTT\MQTTUnsubscribe.h
+..\obj\uart.o: ..\MQTT\MQTTFormat.h
+..\obj\uart.o: ..\MQTT\StackTrace.h

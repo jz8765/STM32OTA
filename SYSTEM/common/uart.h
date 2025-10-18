@@ -2,7 +2,7 @@
 #define _UART_H_
 #include "sys.h"
 
-#define UART3_BUFF_LEN 1024
+#define UART3_BUFF_LEN 2048 //串口3缓冲区大小放大了1倍，不然数据量大时会丢数据
 
 uint8_t Uart3Recv_Clear(void);
 uint8_t Uart3_RecvFlag(void);

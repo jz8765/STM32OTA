@@ -14,10 +14,13 @@
 #include "myrtc.h"
 #include "wdt.h"
 #include "oled.h"
+#include "math.h"
 
 extern MQTTCfg  gMqttCfg ;
 extern DevInfo  gDevInfo ; 
 extern LiquidAlarmInfo gLiquidAlarmInfoBuff ;
+float g_fLastDepthValue = 0.0;
+int g_iChangeCnt = 0;
 
 int IsCompleted(unsigned char* pBuff, int iLen)
 {
@@ -166,11 +169,15 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 								printf("创建数组失败 DATA_REPORT cJSON_CreateArray Err\r\n");
 								return -1;
 							}
-							pSensor1 = cJSON_CreateObject();  //创建一个对象，设备1
-						  if(pSensor1 == NULL)
+							
+							if (gDevInfo.cSlaveNum > 0)
 							{
-								printf("创建对象失败 DATA_REPORT cJSON_CreateObject Err\r\n");
-								return -1;
+								pSensor1 = cJSON_CreateObject();  //创建一个对象，设备1
+								if(pSensor1 == NULL)
+								{
+									printf("创建对象失败 DATA_REPORT cJSON_CreateObject Err\r\n");
+									return -1;
+								}
 							}
 								
 							
@@ -271,7 +278,27 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 							for(i = 0; i < 10; i++)
 							{
 									fDepthValue = GetLiquidDepth();
-							}	
+							}
+							//去抖动，平滑处理
+							if (g_fLastDepthValue <= 0)
+							{
+								g_fLastDepthValue = fDepthValue;
+							}
+							
+							if (fabs(fDepthValue - g_fLastDepthValue)<0.02)
+							{
+								fDepthValue = g_fLastDepthValue;
+							}
+							else
+							{
+								g_iChangeCnt++;
+								if (g_iChangeCnt >= 4)
+								{
+									g_fLastDepthValue = fDepthValue;
+									g_iChangeCnt = 0;
+								}
+							}
+							
 							sprintf(buf,"%f",fDepthValue);
 							pSensor2 = cJSON_CreateObject();  
 							if(pSensor2 == NULL)
@@ -283,7 +310,7 @@ int8_t RequestJsonData(int Function_Code,char *pRequestJson)//int iSlavenum
 							{
 									fTemp18B20= DS18B20_Get_Temp();							
 							}
-							OLED_ShowFloatNum(42, 0, fDepthValue, 3, 3,OLED_8X16);
+							OLED_ShowFloatNum(42, 0, fDepthValue/100, 1, 2,OLED_8X16);
 							OLED_ShowFloatNum(42, 18, fTemp18B20, 3, 3,OLED_8X16);
 							OLED_Update();
 							if( !cJSON_AddStringToObject(pSensor2,"deviceNO",gDevInfo.cDeviceId) ||
@@ -1142,10 +1169,10 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int *pMe
 				msgBuf[1+i] = temp;
 				temp =0;
 		}
-		  printf("msgbuf[1] = %d\r\n",msgBuf[1]);
+		  /*printf("msgbuf[1] = %d\r\n",msgBuf[1]);
 			printf("msgbuf[2] = %d\r\n",msgBuf[2]);
 			printf("msgbuf[3] = %d\r\n",msgBuf[3]);
-			printf("msgbuf[4] = %d\r\n",msgBuf[4]);
+			printf("msgbuf[4] = %d\r\n",msgBuf[4]);*/
 
 //功能码
 			ibuff = 0;
@@ -1157,8 +1184,8 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int *pMe
 				temp = ((ibuff &(0x00FF << i*8)) >> i*8);			
 				msgBuf[5+i] = temp;	
 			}
-			printf("msgbuf[5] = %d\r\n",msgBuf[5]);
-			printf("msgbuf[6] = %d\r\n",msgBuf[6]);
+			//printf("msgbuf[5] = %d\r\n",msgBuf[5]);
+			//printf("msgbuf[6] = %d\r\n",msgBuf[6]);
 			
 //存储设备ID   12字节 7-18  
 			
@@ -1174,10 +1201,10 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int *pMe
 					msgBuf[addr+i] = temp;
 				  temp = 0;
 			}	
-			printf("time1 = %x\r\n",msgBuf[addr]);
+			/*printf("time1 = %x\r\n",msgBuf[addr]);
 			printf("time2 = %x\r\n",msgBuf[addr+1]);
 			printf("time3 = %x\r\n",msgBuf[addr+2]);
-			printf("time4 = %x\r\n",msgBuf[addr+3]);
+			printf("time4 = %x\r\n",msgBuf[addr+3]);*/
 //总包数
 			addr += 4;
 			msgBuf[addr] =Messagebuf->cTotalPackagesNum;
@@ -1194,7 +1221,7 @@ int MessageOrderToMQTT(MqttMessageStruct *Messagebuf,char *MessageOrder,int *pMe
 //CRC16		
 			addr += (strlen(Messagebuf->cJsonMessage)+1);
 			ibuff = CRC16((unsigned char*)msgBuf,addr);
-			printf("CRC16CRC16 = %d\r\n",ibuff);
+			printf("CRC16 = %d\r\n",ibuff);
 			for(i =0;i< 2;i++)
 			{
 				temp = ((ibuff &(0x00FF << i*8)) >> i*8);			
@@ -1262,7 +1289,7 @@ int Parse_Message_From_Server(char* MessageFromServer,int MessageLen,MqttMessage
 				ParseMessageBuff->uiTimeStamp = 0;
 				for(i = 0; i < 4; i++)
 				{
-					  printf("time解析 = %x\r\n",buff[addr+i]);
+					  printf("time = %x\r\n",buff[addr+i]);
 						ParseMessageBuff->uiTimeStamp |= (buff[addr+i] << i*8);
 				
 				}
@@ -1472,6 +1499,7 @@ int Parse10011(char* pJosn)
 	cJSON *root = NULL;
 	cJSON *pValue = NULL;
 	int iResult = 1;
+	LiquidAlarmInfo info = {0};
 	root = cJSON_Parse((const char*)pJosn);
 	if (root)
 	{
@@ -1479,11 +1507,18 @@ int Parse10011(char* pJosn)
 		if(pValue && cJSON_IsNumber(pValue))
 		{
 			printf("range:%d\r\n",pValue->valueint);
+			info.iRange = pValue->valueint;
 		}
 		else
 		{
 			printf("error:%s:%d\r\n",__func__,__LINE__);
 		}
+		if (WriteLiquidAlarmInfo(&info) < 0)
+		{
+			printf("WriteLiauidAlarmInfo err.\r\n");
+			iResult = -1;
+		}
+		
 		printf("Cmd10011 result:%d\r\n",iResult);
 	}
 }
@@ -1576,7 +1611,6 @@ int Parse10006(char* pJson)
 		
 	PickStringFromJson(pJson,"deviceNO",stringVal, sizeof(stringVal));
 	printf("%s:%d devNo:%s\r\n",__func__,__LINE__,stringVal);
-	printf("%s:%d\r\n",__func__,__LINE__);
 	if (ReadDevInfo(&devInfo) < 0)
 	{
 		printf("%s:%d: ReadDevInfo error.\r\n",__func__,__LINE__);
@@ -1584,13 +1618,11 @@ int Parse10006(char* pJson)
 	}
 	memcpy(devInfo.cDeviceId,stringVal,strlen(stringVal)+1);
 	
-	printf("%s:%d\r\n",__func__,__LINE__);
 	if (ReadServerCfg(&mqttCfg) < 0)
 	{
-		printf("%s:%d ReadServerCfg error.\r\n",__func__,__LINE__);
-		goto leave;
+		//printf("%s:%d ReadServerCfg error.\r\n",__func__,__LINE__);
+		//goto leave;
 	}
-	printf("%s:%d\r\n",__func__,__LINE__);
 	memset(stringVal,0,sizeof(stringVal));
 	PickStringFromJson(pJson,"MQTTServer",stringVal, sizeof(stringVal));
 	printf("%s:%d MQTTServer:%s\r\n",__func__,__LINE__,stringVal);
@@ -1624,19 +1656,17 @@ int Parse10006(char* pJson)
 	printf("interval:%d\r\n",intVal);
 	
 	devInfo.iReportInterval = intVal;
-	
 	if (WriteDevInfo(&devInfo) < 0)
 	{
 		printf("%s:%d: WriteDevInfo error.\r\n",__func__,__LINE__);
 		goto leave;
 	}
-	
+	printf("%s:%d\r\n",__func__,__LINE__);
 	if (WriteServerCfg(&mqttCfg))
 	{
 		printf("%s:%d: WriteServerCfg error.\r\n",__func__,__LINE__);
 		goto leave;
 	}
-	
 	iResult = 1;
 	
 	
@@ -1644,7 +1674,13 @@ leave:
 	printf("Cmd10006 result:%d\r\n",iResult);//通过printf返回结果，该行不能注释掉。
 }
 
- 
+
+int Parse10013()
+{
+	printf("Cmd10013 devNo:%s,MQTTServer:%s,MQTTPort:%d,UserName:%s,PassWord:%s,MqttGroup:%s,ServerTopic:%s,interval:%d,range:%d,low:%d,high:%d\r\n",gDevInfo.cDeviceId,gMqttCfg.ServerAddr,gMqttCfg.iPort,gMqttCfg.UserName,gMqttCfg.PassWord,gMqttCfg.MqttGroup,gMqttCfg.ServerTopic,gDevInfo.iReportInterval,gLiquidAlarmInfoBuff.iRange,gLiquidAlarmInfoBuff.iDownThreshold,gLiquidAlarmInfoBuff.iUpThreshold);
+}
+
+
 int ParseProductProtocol(unsigned char* pBuff, int iLen)
 {
 	CmdHead *pHead = (CmdHead*)pBuff;
@@ -1662,6 +1698,9 @@ int ParseProductProtocol(unsigned char* pBuff, int iLen)
 			break;
 		case 10012:
 			printf("Cmd10012 deviceType:1\r\n");//通过printf返回给调试软件，该行代码不能注释掉。1代表液位变送器
+			break;
+		case 10013:
+			Parse10013();
 			break;
 		default:
 			break;

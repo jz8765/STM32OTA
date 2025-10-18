@@ -6,7 +6,16 @@ __IO uint32_t LsiFreq = 40000,Timecouter;
 void WDT_Init(void)
 {
 	RCC_LSICmd(ENABLE); //低频使用内部晶振40Khz
-	delay_ms(5000);//等待5秒
+	//FeedDog(); vTaskDelay(1000);//等待5秒
+	//printf("App start 1.\r\n");
+	//FeedDog(); vTaskDelay(1000);//等待5秒
+	//printf("App start 2.\r\n");
+	//FeedDog(); vTaskDelay(1000);//等待5秒
+	//printf("App start 3.\r\n");
+	//FeedDog(); vTaskDelay(1000);//等待5秒
+	//printf("App start 4.\r\n");
+	//FeedDog(); vTaskDelay(1000);//等待5秒
+	//printf("App start 5.\r\n");
   /* Wait till LSI is ready */
   while (RCC_GetFlagStatus(RCC_FLAG_LSIRDY) == RESET)
   {}
@@ -23,13 +32,14 @@ void WDT_Init(void)
                           = LsiFreq/(32 * 4)
                           = LsiFreq/128
    */
-  IWDG_SetReload(4095);//通过这里调节看门狗复位时间，这个值越大，复位时间越长LsiFreq/64
+  IWDG_SetReload(4095*2);//通过这里调节看门狗复位时间（4095*2=不能超过4秒），这个值越大，复位时间越长LsiFreq/64
 
   /* Reload IWDG counter */
   IWDG_ReloadCounter();
 
   /* Enable IWDG (the LSI oscillator will be enabled by hardware) */
   IWDG_Enable();
+  printf("WatchDog_Init done.\r\n");
 }
 
 void FeedDog(void)

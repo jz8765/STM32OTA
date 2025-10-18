@@ -13,7 +13,7 @@ extern void AT24C08_WriteOneByte(u16 addr,u8 data);
 extern u8 AT24C08_ReadOneByte(u16 addr);
 extern void AT24C08_WriteByte(u16 addr,u16 len,u8 *buffer);
 extern void AT24C08_ReadByte(u16 addr,u16 len,u8 *buffer);
-
+void delayms(int ms);
 
 #ifdef __cplusplus
 }

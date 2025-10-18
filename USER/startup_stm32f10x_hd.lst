@@ -76,23 +76,23 @@ ARM Macro Assembler    Page 2
    42 00000800         ;   <o>  Heap Size (in Bytes) <0x0-0xFFFFFFFF:8>
    43 00000800         ; </h>
    44 00000800         
-   45 00000800 00000400 
+   45 00000800 00001800 
                        Heap_Size
-                               EQU              0x00000400
+                               EQU              0x00001800
    46 00000800         
    47 00000800                 AREA             HEAP, NOINIT, READWRITE, ALIGN=
 3
    48 00000000         __heap_base
    49 00000000         Heap_Mem
                                SPACE            Heap_Size
-   50 00000400         __heap_limit
-   51 00000400         
-   52 00000400                 PRESERVE8
-   53 00000400                 THUMB
-   54 00000400         
-   55 00000400         
-   56 00000400         ; Vector Table Mapped to Address 0 at Reset
-   57 00000400                 AREA             RESET, DATA, READONLY
+   50 00001800         __heap_limit
+   51 00001800         
+   52 00001800                 PRESERVE8
+   53 00001800                 THUMB
+   54 00001800         
+   55 00001800         
+   56 00001800         ; Vector Table Mapped to Address 0 at Reset
+   57 00001800                 AREA             RESET, DATA, READONLY
    58 00000000                 EXPORT           __Vectors
    59 00000000                 EXPORT           __Vectors_End
    60 00000000                 EXPORT           __Vectors_Size
@@ -561,11 +561,11 @@ ARM Macro Assembler    Page 9
               00000000 
               00000000 
               00000800 
-              00000400 
+              00001800 
               00000000 
 Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M3 --apcs=interw
 ork --depend=..\obj\startup_stm32f10x_hd.d -o..\obj\startup_stm32f10x_hd.o -IC:
-\Users\86137\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.2.0\Device\Include -I
+\Users\duhlx\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include -I
 C:\Keil_v5\ARM\CMSIS\Include --predefine="__UVISION_VERSION SETA 533" --predefi
 ne="STM32F10X_HD SETA 1" --list=.\startup_stm32f10x_hd.lst ..\CORE\startup_stm3
 2f10x_hd.s
@@ -632,7 +632,7 @@ Symbol: __heap_base
    Uses
       None
 Comment: __heap_base unused
-__heap_limit 00000400
+__heap_limit 00001800
 
 Symbol: __heap_limit
    Definitions
@@ -1407,7 +1407,7 @@ Comment: __user_initial_stackheap used once
 ARM Macro Assembler    Page 1 Alphabetic symbol ordering
 Absolute symbols
 
-Heap_Size 00000400
+Heap_Size 00001800
 
 Symbol: Heap_Size
    Definitions

@@ -32,3 +32,4 @@
 ..\obj\adc.o: ..\SYSTEM\delay\delay.h
 ..\obj\adc.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 ..\obj\adc.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+..\obj\adc.o: ..\SYSTEM\common\config.h

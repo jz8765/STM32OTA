@@ -41,3 +41,7 @@
 ..\obj\mqttconnectclient.o: ..\STM32F10x_FWLib\inc\stm32f10x_usart.h
 ..\obj\mqttconnectclient.o: ..\STM32F10x_FWLib\inc\stm32f10x_wwdg.h
 ..\obj\mqttconnectclient.o: ..\STM32F10x_FWLib\inc\misc.h
+..\obj\mqttconnectclient.o: ..\SYSTEM\common\protocol.h
+..\obj\mqttconnectclient.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
+..\obj\mqttconnectclient.o: ..\SYSTEM\common\config.h
+..\obj\mqttconnectclient.o: ..\MQTT\transport.h

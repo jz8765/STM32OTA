@@ -60,9 +60,9 @@ uint16_t Vol_Value = 0;//ADC电压值
 
 uint16_t GetVoltage(void)
 {
-	delay_ms(200);//等待200ms
+	vTaskDelay(200);//等待200ms
 	ADC_SoftwareStartConvCmd(ADC1,ENABLE); //启动ADC1 的软件转换功能
-	delay_ms(200);
+	vTaskDelay(200);
 	while(!ADC_GetFlagStatus(ADC1,ADC_FLAG_EOC ));//等待转换结束
 	ADCData=ADC_GetConversionValue(ADC1);//获取ADC采集值
 	Vol_Value=ADCData*3300/4095;//ADC采集值转换成电压值，单位mV

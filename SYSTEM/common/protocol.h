@@ -8,7 +8,7 @@
 #include "transport.h"
 #include "MQTTPacket.h"
 
-extern unsigned char mqttRecv[512];
+extern unsigned char mqttRecv[5];
 #define MESSAGEHEAD            0x41
 
 //ÇëÇó¹¦ÄÜÂë

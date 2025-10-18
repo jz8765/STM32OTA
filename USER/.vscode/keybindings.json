@@ -1,0 +1,7 @@
+[
+    {
+        "key": "f8",
+        "command": "eide.project.uploadToDevice",
+        "when": "editorTextFocus"
+    }
+]

@@ -25,7 +25,7 @@ char* SendCmdToLora(char* cmd)
 			USART_SendData(USART2,cmd[i]);
 			while (RESET == USART_GetFlagStatus(USART2, USART_FLAG_TC));//∑¢ÀÕÕÍ≥…≈–∂œ
 		}
-		delay_ms(1000);
+		vTaskDelay(1000);
 		printf("Recv:%s\r\n",(char*)g_uart2_buff);
 //		GPIO_SetBits(GPIOC,GPIO_Pin_2);
 		

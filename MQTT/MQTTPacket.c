@@ -309,7 +309,7 @@ int MQTTPacket_read(unsigned char* buf, int buflen, int (*getfn)(unsigned char*,
 	// 2. read the remaining length.  This is variable in itself 
 	MQTTPacket_decode(getfn, &rem_len);
 	len += MQTTPacket_encode(buf + 1, rem_len); // put the original remaining length back into the buffer
-	//printf("len:%d\r\n",len);
+	printf("len:%d remLen:%d\r\n",len,rem_len);
 	
 	// 3. read the rest of the buffer using a callback to supply the rest of the data 
 	if((rem_len + len) > buflen){
@@ -323,7 +323,7 @@ int MQTTPacket_read(unsigned char* buf, int buflen, int (*getfn)(unsigned char*,
 				goto exit;
 			}
 			printf("Waiting for a complete payload pack.\r\n");
-			delay_ms(1000);
+			vTaskDelay(1000);
 			
 		}
 	}
