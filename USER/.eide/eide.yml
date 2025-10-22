@@ -27,8 +27,6 @@ virtualFolder:
         - path: ../SYSTEM/common/uart.c
         - path: ../SYSTEM/common/24C08.c
         - path: ../SYSTEM/common/24C08.h
-        - path: ../SYSTEM/common/adc.c
-        - path: ../SYSTEM/common/adc.h
         - path: ../SYSTEM/common/gpio.c
         - path: ../SYSTEM/common/gpio.h
         - path: ../SYSTEM/common/lora.c
@@ -43,8 +41,6 @@ virtualFolder:
         - path: ../SYSTEM/common/led.h
         - path: ../SYSTEM/common/myrtc.c
         - path: ../SYSTEM/common/myrtc.h
-        - path: ../SYSTEM/common/protocol.c
-        - path: ../SYSTEM/common/protocol.h
         - path: ../SYSTEM/common/relay.c
         - path: ../SYSTEM/common/relay.h
         - path: ../SYSTEM/common/switching.c
@@ -61,6 +57,10 @@ virtualFolder:
         - path: ../SYSTEM/common/menushow.h
         - path: ../../RTOS/SYSTEM/common/4G.h
         - path: ../../RTOS/SYSTEM/common/4G.c
+        - path: ../../RTOS/SYSTEM/common/protocol.c
+        - path: ../../RTOS/SYSTEM/common/protocol.h
+        - path: ../../RTOS/SYSTEM/common/adc.c
+        - path: ../../RTOS/SYSTEM/common/adc.h
       folders: []
     - name: CORE
       files:
@@ -129,10 +129,10 @@ virtualFolder:
       files:
         - path: io_spi.c
         - path: io_spi.h
-        - path: med_ADS1220.c
-        - path: med_ADS1220.h
         - path: adc_spi.c
         - path: adc_spi.h
+        - path: med_ADS1220.c
+        - path: med_ADS1220.h
       folders: []
     - name: FreeRTOS
       files: []
