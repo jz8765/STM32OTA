@@ -120,7 +120,6 @@ int main(void)
     //OTA_Erase();
     //AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR, 0x00);//退出反复回滚
     //iap_load_app(FLASH_APP2_ADDR);
-    boot_main(); //检查升级标志，决定是否进入用户程序
 
     // ADC初始化
     ADC_GPIO_Config_Init(); //注释这里会卡死？
@@ -144,7 +143,8 @@ int main(void)
 
    	FeedDog();
     u8 ResetCount = ResetCnt();//读取连续复位次数
-    u8 flag=AT24C08_ReadOneByte(FLASH_FLAG_ADDR);//读取升级标志
+    boot_main(); //检查升级标志，决定是否进入用户程序
+    /* u8 flag=AT24C08_ReadOneByte(FLASH_FLAG_ADDR);//读取升级标志
     if((ResetCount+1) % 9 != 0)
     {
         printf("ResetCount=%d!\n",ResetCount);
@@ -158,7 +158,7 @@ int main(void)
             else  printf("FLASH2 address is error!\n");
         }
     }
-    else printf("Reset count % 9 %d\n",ResetCnt);
+    else printf("Reset count % 9 %d\n",ResetCnt); */
     OLED_Init();//OLED初始化不能进行两次，否则会死机，所以放在后面
     OLED_ShowString(20, 24, "易 点 消 防", OLED_8X16);
     OLED_Update();
@@ -387,14 +387,16 @@ int Task_Processing(void)
     {
         lastPing = g_Uptime;
         g_flag   = 0;
-        unsigned char tbuf[102];
-//printf("Error:Mqtt disconnect %d....\r\n",errCnt);
+        unsigned char tbuf[10];
+        sprintf(tbuf, "{ g_Uptime=%d }", g_Uptime);
+        publish(tbuf);
+/* //printf("Error:Mqtt disconnect %d....\r\n",errCnt);
 				tbuf[0]=errCnt%10+48;
 				sprintf(tbuf+1,",%s,flag:%d sta:%x cnt:%d ",gDevInfo.cDeviceId,AT24C08_ReadOneByte(FLASH_FLAG_ADDR),AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR),AT24C08_ReadOneByte(RESET_CNT_ADDR));
 				for (i = strlen(tbuf); i < 102; i++) tbuf[i] = i%10 +48;
-        sprintf(msgBuf, "AT+QMTPUBEX=0,0,0,0,\"%s\",%d\r\n", "equip_req", 102);
+        sprintf(msgBuf, "AT+QMTPUBEX=0,0,0,0,\"%s\",%d\r\n", "demo/testMq4Iot", 102);
         SendATCmd(msgBuf, 3000, ">");//为何发布会影响订阅？导致MQTT升级中丢包，不影响http
-        usart3_send(tbuf, 102);
+        usart3_send(tbuf, 102); */
 
         if (errCnt++ >= 3) {
              //printf("Error:Mqtt disconnect %d....\r\n",errCnt);
