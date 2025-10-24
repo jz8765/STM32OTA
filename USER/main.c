@@ -41,7 +41,7 @@ void start_task(void *pvParameters);
 // 任务优先级
 #define MQTT_TASK_PRIO 2
 // 任务堆栈大小
-#define MQTT_STK_SIZE 512  //原来512
+#define MQTT_STK_SIZE 1024  //原来512
 // 任务句柄
 TaskHandle_t MQTTTask_Handler;
 // 任务函数
@@ -107,7 +107,7 @@ int main(void)
     usart3_init();
     uart1_init(9600);
     uart2_init(9600);
-    printf("\n\n\n\n\n\n\n\n\n\n\n\n                  OTA1.155 start on RTOS at %x.\r\n",SCB->VTOR);
+    printf("\n\n\n\n\n\n\n\n\n\n\n\n                  OTA1.165 start on RTOS at %x.\r\n",SCB->VTOR);
      float fDepthValue = 0;
      float fTemp18B20  = 0;
     // EEPROM初始化
@@ -119,6 +119,7 @@ int main(void)
 //	copy_run_to_backup();
     //OTA_Erase();
     //AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR, 0x00);//退出反复回滚
+    //iap_load_app(FLASH_APP2_ADDR);
     boot_main(); //检查升级标志，决定是否进入用户程序
 
     // ADC初始化
@@ -166,7 +167,7 @@ int main(void)
 
 
 		read_uid(uid);//cpu sn
-		printf("Device UID: %08lX-%08lX-%08lX\n", uid[2], uid[1], uid[0]);
+		printf("Device CPUID: %08lX-%08lX-%08lX\n", uid[2], uid[1], uid[0]);
     //gMqttCfg.iPort += 1883;
 	//	strcpy(gMqttCfg.ServerAddr,"ydxf.com.cn");
     //strcpy(gMqttCfg.UserName,"GID_Equip@@@e_100_000121");
@@ -367,22 +368,22 @@ int Task_Processing(void)
         
     }
         usart3_recvOTA(30, "+QMTRECV:",gDevInfo.cDeviceId); // jz4
-				//CheckUpdate(gDevInfo.cDeviceId);
-
+	//	CheckUpdate();
+    //iRet = CheckUpdate((unsigned char*)cJsonMessagebuff,sizeof(cJsonMessagebuff));
         //vTaskDelay(50);
 
  //   if (g_Uptime % 11 == 0 && g_Uptime != lastPing && g_flag == 1) 
-    {
-        lastPing = g_Uptime;
-        g_flag   = 0;
+    //{
+        //lastPing = g_Uptime;
+        //g_flag   = 0;
         //printf("g_Uptime = %ld  lastPing= %ld !!!11s!!!!!!!!!!!!!!!!\r\n", g_Uptime, lastPing);
 
-        OLED_ShowFloatNum(42, 0, GetLiquidDepth() / 100, 1, 2, OLED_8X16);
-        OLED_ShowFloatNum(42, 18, DS18B20_Get_Temp(), 3, 3, OLED_8X16);
-        OLED_Update();
-    }
+        //OLED_ShowFloatNum(42, 0, GetLiquidDepth() / 100, 1, 2, OLED_8X16);
+        //OLED_ShowFloatNum(42, 18, DS18B20_Get_Temp(), 3, 3, OLED_8X16);
+        //OLED_Update();
+    //}
 //    if ((g_Uptime % 5 == 0) && (g_Uptime != lastPing) && g_flag == 1) // 65
-    if (g_Uptime++ % 15 == 0) 
+    if (g_Uptime++ % 150 == 0) 
     {
         lastPing = g_Uptime;
         g_flag   = 0;
