@@ -164,12 +164,12 @@ void adc_Write_Config_Register_3(unsigned char IDAC1,unsigned char IDAC2)
 void adc_Initl(void)
 {
 	adc_io_Initl();								//端口初始化
-	vTaskDelay(1);
+	delay_ms(1);
 	
 	adc_Reset();								//复位ADC
-	vTaskDelay(1);
-	vTaskDelay(1);
-	vTaskDelay(1);
+	delay_ms(1);
+	delay_ms(1);
+	delay_ms(1);
 
 	//1.K型热电偶测试参数配置(需修改电路！！！详见中文手册9.2.1 K型热电偶测量)
 #ifdef APP_K_TYPE								
@@ -235,7 +235,17 @@ signed long int adc_Read_Data_Register(void)
 {
 	signed long int Data = 0x00;
 	unsigned char x = 0x00;
-	while(RDY != 0);							//DRDY = 0??
+	int iWaitCnt = 0;
+	while(RDY != 0)
+	{
+		iWaitCnt++;							//DRDY = 0??
+		delay_ms(10);
+		if (iWaitCnt > 100)
+		{
+			printf("Error:ADS1220 Can not ready!!!!!!!!!!!!!!\r\n");
+			break;
+		}
+	}
 	
 	spi_cs_cfg(0);		Delay_us(3);			//CS = 0
 	for(x = 0;x < 3;x ++)
