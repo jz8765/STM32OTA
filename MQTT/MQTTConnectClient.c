@@ -252,16 +252,21 @@ int EC20_Conn1(char* ip, int port, char* userName, char* passWord)//1???0???
 	}
 	else
 	{
-		printf("TCP Conncet Success\r\n");
-		CC_EC20_4G.MQTT_ConnectState = 1;
-		Uart3Transparent = 1;
+		printf("%s:%d Connect MQTT success.\r\n",__func__,__LINE__);
+	}
+	//???????????id??name??pwd?????????????????????
+	
+	
+	if (NULL == SendATCmd("AT+QMTSUB=0,1,\"equip_req\",1\r\n",3000,"OK"))
+	{
+		printf("%s:%d MQTT Subscribe Cmd error.\r\n",__func__,__LINE__);
+		return -1;
 	}
 	else
 	{
-		printf("TCP Conncet Failure\r\n");
-		CC_EC20_4G.MQTT_ConnectState = 0;
-		return 0;
+		printf("%s:%d MQTT sub success.\r\n",__func__,__LINE__);
 	}
+	
 	return 1;
 }
 

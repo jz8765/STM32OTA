@@ -129,7 +129,7 @@ u8 IIC_RecvOneByte(void)
 	I2C_AcknowledgeConfig(I2C2,ENABLE);//使能应答
 	while(!I2C_CheckEvent(I2C2, I2C_FLAG_RXNE&0xFFFFFF))//等待数据
   {  
-		FeedDog();		
+		//FeedDog();		这里喂狗会导致读取失败时卡死，手按复位按键会出现此现象。因此必须去掉 @10.27	
 		delayms(10);
 		if (i++ >100)
 		{

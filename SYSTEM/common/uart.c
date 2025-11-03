@@ -187,7 +187,7 @@ char* usart3_recv(int timeout, char* expStr)
 			}
 		}
 	}
-	printf("\n timeout=%d,want=%s,recv=%s\n",timeout,expStr,Uart3Rxbuf);
+	//printf("\n timeout=%d,want=%s,recv=%s\n",timeout,expStr,Uart3Rxbuf);
 	return (char*)Uart3Rxbuf;
 }
 

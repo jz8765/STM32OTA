@@ -178,7 +178,7 @@ void adc_Write_Config_Register_2(unsigned char VERF,unsigned char IDAC,unsigned 
 void adc_Write_Config_Register_3(unsigned char IDAC1,unsigned char IDAC2);					//写配置寄存器3
 void adc_Initl(void);							//ADC初始化
 signed long int adc_Read_Data_Register(void);	//ADC转换结果读取函数
-void adc_Sample(void);
+long double adc_Sample(void);
 #endif
 
 

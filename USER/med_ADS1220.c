@@ -215,7 +215,7 @@ void adc_Initl(void)
 	//5.单端输入AIN0测试程序
 #ifdef APP_SINGLEENDEDINPUT							
  
-  adc_Write_Config_Register_0(AIN0_AVSS,ADC_G001,PGA_DISABLE);			//AINP = AIN0，AINN = AIN1，增益= 1，PGA 关闭
+  	adc_Write_Config_Register_0(AIN0_AVSS,ADC_G001,PGA_DISABLE);			//AINP = AIN0，AINN = AIN1，增益= 1，PGA 关闭
 	adc_Write_Config_Register_1(DR_20Hz);								//DR = 20SPS，正常模式，连续转换模式
 	adc_Write_Config_Register_2(REFP_N0,IDAC_SHUT,PSW_DISABLE);		//外部基准（REFP0、REFN0），//同时抑制50Hz 和60Hz，IDAC = 500μA
 	adc_Write_Config_Register_3(IDAC1_SHUT,IDAC2_SHUT);	  				//未使用IDAC
@@ -289,7 +289,7 @@ float convertToMilliV(int32_t i32data)   //ADC采集值转电压函数
 * 输出 ：无
 * 说明 : 串口设置为115200波特率，字符显示！
 ***********************************************************************/
-void adc_Sample(void)
+long double adc_Sample(void)
 {
 	signed long int s_Value = 0x00;
 	
@@ -298,8 +298,9 @@ void adc_Sample(void)
 	//printf("value:%ld\r\n",s_Value);
 	SumVal = convertToMilliV(s_Value);
 	//SumVal= (s_Value*5.0*1000.0)/8388607.0;
-	sprintf(OffsetVal,"%0.2f",SumVal);  //数字转字符串
-	printf("Voltage:%s\r\n",OffsetVal);
+	//sprintf(OffsetVal,"%0.2f",SumVal);  //数字转字符串
+	//printf("Voltage:%Lf\r\n",SumVal);
+	return SumVal;
 	
 }
 
