@@ -217,22 +217,40 @@ int MQTTSerialize_pingreq(unsigned char* buf, int buflen)
 
 extern uint8_t Uart3Transparent;
 #include "4G.h"
-int EC20_Conn1(char* ip, int port)//1成功0失败
+int EC20_Conn1(char* ip, int port, char* userName, char* passWord)//1???0???
 {
-  uint8_t buff[200];
-	int16_t len=0;
-	char* recv = NULL;
-	memset(buff,0,200);
-	strcpy((tk_int8*)buff,"AT+QIOPEN=1,0,\"TCP\",\"");
- 	sprintf((tk_int8*)&buff[21],"%s\",",ip);
-	len=strlen((tk_int8*)buff);//计算长度
+	char cmdBuffer[128] = {0};
+	//printf("UserName:%s, password:%s\r\n", userName, passWord);
+  //???EC800K?????????mqtt???
+	if (NULL == SendATCmd("AT+QMTCFG=\"version\",0,4\r\n",3000,"OK"))
+	{
+		printf("%s:%d Set MQTT Version info error.\r\n",__func__,__LINE__);
+		return -1;
+	}
+	else
+	{
+		printf("Set MQTT Version success.\r\n");
+	}
+	//????????mqtt?????????????汾???????????
+	snprintf(cmdBuffer,sizeof(cmdBuffer),"AT+QMTOPEN=0,\"%s\",%d\r\n",ip,port);
+	if (NULL == SendATCmd(cmdBuffer,3000,"+QMTOPEN: 0,0"))
+	{
+		printf("%s:%d QMTOPEN error.\r\n",__func__,__LINE__);
+		return -1;
+	}
+	else
+	{
+		printf("Open MQTT port.");
+	}
 	
-  sprintf((tk_int8*)&buff[len],"%d,0,2\r\n",port);//端口号	 透传
-	len=strlen((tk_int8*)buff);//计算长度
-	recv = SendATCmd((char*)buff,3000,"CONNECT");
-	
-	
-	if (NULL != recv)
+	//???????????????????0??1??2??3??4????????
+	snprintf(cmdBuffer, sizeof(cmdBuffer),"AT+QMTCONN=0,\"GID_Equip@@@%s\",\"GID_Equip@@@%s\",\"%s\"\r\n",userName,userName,passWord);
+	if (NULL == SendATCmd(cmdBuffer,3000,"+QMTCONN: 0,0,0"))
+	{
+		printf("%s:%d CONN MQTT error.\r\n",__func__,__LINE__);
+		return -1;
+	}
+	else
 	{
 		printf("TCP Conncet Success\r\n");
 		CC_EC20_4G.MQTT_ConnectState = 1;

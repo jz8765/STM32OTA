@@ -28,7 +28,8 @@
             "editor.insertSpaces": true,
             "editor.tabSize": 4,
             "editor.autoIndent": "advanced"
-        }
+        },
+        "stm32cube-ide-clangd.path": "cube"
     },
     "extensions": {
         "recommendations": [
