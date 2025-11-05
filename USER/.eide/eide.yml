@@ -61,6 +61,8 @@ virtualFolder:
         - path: ../../RTOS/SYSTEM/common/protocol.h
         - path: ../../RTOS/SYSTEM/common/adc.c
         - path: ../../RTOS/SYSTEM/common/adc.h
+        - path: ../../RTOS/SYSTEM/common/sema.c
+        - path: ../../RTOS/SYSTEM/common/sema.h
       folders: []
     - name: CORE
       files:

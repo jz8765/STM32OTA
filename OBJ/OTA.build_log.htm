@@ -27,6 +27,13 @@ Project File Date:  10/18/2025
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 7 (build 960)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
 Build target 'OTA'
+compiling lora.c...
+compiling med_ADS1220.c...
+med_ADS1220.c(167): warning:  #223-D: function "delay_ms" declared implicitly
+  	delay_ms(1);
+med_ADS1220.c(242): warning:  #223-D: function "delay_ms" declared implicitly
+  		delay_ms(10);
+med_ADS1220.c: 2 warnings, 0 errors
 compiling 4G.c...
 ..\SYSTEM\common\4G.c(235): warning:  #940-D: missing return statement at end of non-void function "PublishLiquidInfo" 
   }
@@ -35,279 +42,299 @@ compiling 4G.c...
 ..\SYSTEM\common\4G.c(455): warning:  #940-D: missing return statement at end of non-void function "Send_HeartBeat" 
   }
 ..\SYSTEM\common\4G.c: 3 warnings, 0 errors
+compiling config.c...
+..\SYSTEM\common\config.c(25): warning:  #167-D: argument of type "char *" is incompatible with parameter of type "u8 *"
+  		AT24C08_WriteByte(i*16,16,buf+((j++)%15));
+..\SYSTEM\common\config.c(31): warning:  #167-D: argument of type "char *" is incompatible with parameter of type "u8 *"
+  		AT24C08_ReadByte(i*16,16,buf);
+..\SYSTEM\common\config.c: 2 warnings, 0 errors
+compiling main.c...
+main.c(94): warning:  #223-D: function "ResetCnt" declared implicitly
+      u8 ResetCount = ResetCnt();//读取连续复位次数同时复位次数加一
+main.c(95): warning:  #223-D: function "boot_main" declared implicitly
+      boot_main(); //检查升级标志，决定是否进入用户程序
+main.c(99): warning:  #223-D: function "Init18B20_GPIO" declared implicitly
+      Init18B20_GPIO();
+main.c(101): warning:  #223-D: function "read_uid" declared implicitly
+      read_uid(uid);//cpu sn
+main.c(113): warning:  #223-D: function "DS18B20_Get_Temp" declared implicitly
+              fTemp18B20 = DS18B20_Get_Temp();
+main.c(230): warning:  #223-D: function "CreatMqtt" declared implicitly
+              if(0==CreatMqtt(cClientID)) iRet=-1;// 创建MQTT连接失败继续重连
+main.c(243): warning:  #223-D: function "usart3_recvOTA" declared implicitly
+      usart3_recvOTA(30, "+QMTRECV:",gDevInfo.cDeviceId); // jz4
+main.c(251): warning:  #167-D: argument of type "unsigned char *" is incompatible with parameter of type "char *__restrict__"
+          sprintf(tbuf, "{ wait g_Uptime=%d }", g_Uptime);
+main.c(252): warning:  #223-D: function "publish" declared implicitly
+          publish(tbuf);
+main.c: 9 warnings, 0 errors
+compiling adc.c...
+compiling uart.c...
+..\SYSTEM\common\uart.c(180): warning:  #223-D: function "FeedDog" declared implicitly
+  		FeedDog();
+..\SYSTEM\common\uart.c: 1 warning, 0 errors
+compiling MQTTConnectClient.c...
 compiling OTA.c...
 ..\..\RTOS\USER\md5.h(16): warning:  #1-D: last line of file ends without a newline
   #endif
-..\..\RTOS\USER\OTA.c(35): warning:  #223-D: function "Erase_page" declared implicitly
-  	Erase_page(BACKUP_FLAG_ADDR,50);return 0;
-..\..\RTOS\USER\OTA.c(37): warning:  #128-D: loop is not reachable
+..\..\RTOS\USER\OTA.c(37): warning:  #223-D: function "Erase_page" declared implicitly
+  	Erase_page(BACKUP_FLAG_ADDR,96);return 0;
+..\..\RTOS\USER\OTA.c(39): warning:  #128-D: loop is not reachable
       for (int i = 0; i < 24; i++) {
-..\..\RTOS\USER\OTA.c(59): warning:  #223-D: function "Erase_page" declared implicitly
-  	Erase_page(RUN_FLAG_ADDR,50);return 0;
-..\..\RTOS\USER\OTA.c(60): warning:  #128-D: loop is not reachable
+..\..\RTOS\USER\OTA.c(61): warning:  #223-D: function "Erase_page" declared implicitly
+  	Erase_page(RUN_FLAG_ADDR,96);return 0;
+..\..\RTOS\USER\OTA.c(62): warning:  #128-D: loop is not reachable
       for (int i = 0; i < 24; i++) { // 192K/8K=24页
-..\..\RTOS\USER\OTA.c(90): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
+..\..\RTOS\USER\OTA.c(76): warning:  #223-D: function "FeedDog" declared implicitly
+  		FeedDog();
+..\..\RTOS\USER\OTA.c(96): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
       uint8_t update_flag = AT24C08_ReadOneByte(FLASH_UPDATE_FLAG_ADDR);
-..\..\RTOS\USER\OTA.c(97): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+..\..\RTOS\USER\OTA.c(105): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  		AT24C08_WriteOneByte(HBS_CNT,0); //心跳信号计数达到9次，则清零后强制进入OTA更新流程
+..\..\RTOS\USER\OTA.c(112): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
   		AT24C08_WriteOneByte(FLASH_UPDATE_FLAG_ADDR, 0x00);
-..\..\RTOS\USER\OTA.c(125): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+..\..\RTOS\USER\OTA.c(141): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
   				AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR, UPDATE_ERASE);
-..\..\RTOS\USER\OTA.c(130): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+..\..\RTOS\USER\OTA.c(145): warning:  #223-D: function "FeedDog" declared implicitly
+  			FeedDog();
+..\..\RTOS\USER\OTA.c(149): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
   				AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR, UPDATE_COPY);
-..\..\RTOS\USER\OTA.c(138): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
-  			AT24C08_WriteOneByte(FLASH_UPDATE_FLAG_ADDR, 0x00);
-..\..\RTOS\USER\OTA.c(145): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+..\..\RTOS\USER\OTA.c(158): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  			AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR, 0x00);
+..\..\RTOS\USER\OTA.c(165): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
   		AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR, UPDATE_FE);
-..\..\RTOS\USER\OTA.c(171): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
-  	u8 gFlagMaster =AT24C08_ReadOneByte(RESET_CNT_ADDR);//读取连续复位次数+1后存储
-..\..\RTOS\USER\OTA.c(173): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
-  	AT24C08_WriteOneByte(RESET_CNT_ADDR,gFlagMaster);
-..\..\RTOS\USER\OTA.c(194): warning:  #223-D: function "Erase_page" declared implicitly
+..\..\RTOS\USER\OTA.c(192): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
+  	u8 gFlagMaster =AT24C08_ReadOneByte(HBS_CNT);//连续复位次数+1后存储在心跳信号计数器中
+..\..\RTOS\USER\OTA.c(194): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  	AT24C08_WriteOneByte(HBS_CNT,gFlagMaster);
+..\..\RTOS\USER\OTA.c(227): warning:  #223-D: function "Erase_page" declared implicitly
   		Erase_page(AppSelect,1);
-..\..\RTOS\USER\OTA.c(196): warning:  #223-D: function "FeedDog" declared implicitly
+..\..\RTOS\USER\OTA.c(229): warning:  #223-D: function "FeedDog" declared implicitly
   		FeedDog();			}
-..\..\RTOS\USER\OTA.c(197): warning:  #940-D: missing return statement at end of non-void function "OTA_Erase" 
+..\..\RTOS\USER\OTA.c(230): warning:  #940-D: missing return statement at end of non-void function "OTA_Erase" 
   }
-..\..\RTOS\USER\OTA.c(206): warning:  #223-D: function "Erase_page" declared implicitly
+..\..\RTOS\USER\OTA.c(239): warning:  #223-D: function "Erase_page" declared implicitly
   		Erase_page(AppSelect,1);
-..\..\RTOS\USER\OTA.c(208): warning:  #223-D: function "FeedDog" declared implicitly
+..\..\RTOS\USER\OTA.c(241): warning:  #223-D: function "FeedDog" declared implicitly
   		FeedDog();			}
-..\..\RTOS\USER\OTA.c(209): warning:  #940-D: missing return statement at end of non-void function "EraseOTA" 
+..\..\RTOS\USER\OTA.c(242): warning:  #940-D: missing return statement at end of non-void function "EraseOTA" 
   }
-..\..\RTOS\USER\OTA.c(219): warning:  #223-D: function "find_size" declared implicitly
+..\..\RTOS\USER\OTA.c(252): warning:  #223-D: function "find_size" declared implicitly
   	OTA_size = find_size(START_ADDRESS);
-..\..\RTOS\USER\OTA.c(224): warning:  #223-D: function "calc_app2_md5" declared implicitly
+..\..\RTOS\USER\OTA.c(257): warning:  #223-D: function "calc_app2_md5" declared implicitly
   	calc_app2_md5(START_ADDRESS, OTA_size, md5_val);
-..\..\RTOS\USER\OTA.c(245): warning:  #167-D: argument of type "unsigned char *" is incompatible with parameter of type "char *__restrict__"
+..\..\RTOS\USER\OTA.c(278): warning:  #167-D: argument of type "unsigned char *" is incompatible with parameter of type "char *__restrict__"
   	sprintf(tbuf,"%s,%s,APP MD5=%s",gDevInfo.cDeviceId,msgBuf,md5_str);
-..\..\RTOS\USER\OTA.c(248): warning:  #223-D: function "SendATCmd" declared implicitly
+..\..\RTOS\USER\OTA.c(281): warning:  #223-D: function "SendATCmd" declared implicitly
   	SendATCmd(msgBuf, 3000, ">");//为何发布会影响订阅？导致MQTT升级中丢包，不影响http
-..\..\RTOS\USER\OTA.c(286): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
-  		sprintf(tbuf+1,"id=%s,ok=%s,flag:%d sta:%x cnt:%d qos:%d ",gDevInfo.cDeviceId,info,AT24C08_ReadOneByte(FLASH_FLAG_ADDR),AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR),AT24C08_ReadOneByte(RESET_CNT_ADDR),GetQOS());
-..\..\RTOS\USER\OTA.c(286): warning:  #223-D: function "GetQOS" declared implicitly
-  		sprintf(tbuf+1,"id=%s,ok=%s,flag:%d sta:%x cnt:%d qos:%d ",gDevInfo.cDeviceId,info,AT24C08_ReadOneByte(FLASH_FLAG_ADDR),AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR),AT24C08_ReadOneByte(RESET_CNT_ADDR),GetQOS());
-..\..\RTOS\USER\OTA.c(286): warning:  #167-D: argument of type "unsigned char *" is incompatible with parameter of type "char *__restrict__"
-  		sprintf(tbuf+1,"id=%s,ok=%s,flag:%d sta:%x cnt:%d qos:%d ",gDevInfo.cDeviceId,info,AT24C08_ReadOneByte(FLASH_FLAG_ADDR),AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR),AT24C08_ReadOneByte(RESET_CNT_ADDR),GetQOS());
-..\..\RTOS\USER\OTA.c(287): warning:  #223-D: function "strlen" declared implicitly
-  		for (i = strlen(tbuf); i < 102; i++) tbuf[i] = i%10 +48;
+..\..\RTOS\USER\OTA.c(287): warning:  #223-D: function "AT24C08_ReadByte" declared implicitly
+  	AT24C08_ReadByte(DevInfo24C08addr, 1024, tbuf);
+..\..\RTOS\USER\OTA.c(288): warning:  #167-D: argument of type "u8 *" is incompatible with parameter of type "char *__restrict__"
+  	sprintf(msgBuf, "AT+QMTPUBEX=0,0,0,0,\"%s\",%d\r\n", "demo/testMq4Iot", 1024);
 ..\..\RTOS\USER\OTA.c(289): warning:  #223-D: function "SendATCmd" declared implicitly
+  	SendATCmd(msgBuf, 3000, ">");
+..\..\RTOS\USER\OTA.c(328): warning:  #223-D: function "uxTaskGetStackHighWaterMark" declared implicitly
+  		sprintf(tbuf+1,"id=%s,ok=%s,mem:%d flg:%d sta:%x cnt:%d hbs:%d qos:%d at %x !",gDevInfo.cDeviceId,info,uxTaskGetStackHighWaterMark(NULL),AT24C08_ReadOneByte(FLASH_FLAG_ADDR),AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR),AT24C08_ReadOneByte(RESET_CNT_ADDR),AT24C08_ReadOneByte(HBS_CNT),GetQOS(),SCB->VTOR);
+..\..\RTOS\USER\OTA.c(328): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
+  		sprintf(tbuf+1,"id=%s,ok=%s,mem:%d flg:%d sta:%x cnt:%d hbs:%d qos:%d at %x !",gDevInfo.cDeviceId,info,uxTaskGetStackHighWaterMark(NULL),AT24C08_ReadOneByte(FLASH_FLAG_ADDR),AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR),AT24C08_ReadOneByte(RESET_CNT_ADDR),AT24C08_ReadOneByte(HBS_CNT),GetQOS(),SCB->VTOR);
+..\..\RTOS\USER\OTA.c(328): warning:  #223-D: function "GetQOS" declared implicitly
+  		sprintf(tbuf+1,"id=%s,ok=%s,mem:%d flg:%d sta:%x cnt:%d hbs:%d qos:%d at %x !",gDevInfo.cDeviceId,info,uxTaskGetStackHighWaterMark(NULL),AT24C08_ReadOneByte(FLASH_FLAG_ADDR),AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR),AT24C08_ReadOneByte(RESET_CNT_ADDR),AT24C08_ReadOneByte(HBS_CNT),GetQOS(),SCB->VTOR);
+..\..\RTOS\USER\OTA.c(328): warning:  #167-D: argument of type "unsigned char *" is incompatible with parameter of type "char *__restrict__"
+  		sprintf(tbuf+1,"id=%s,ok=%s,mem:%d flg:%d sta:%x cnt:%d hbs:%d qos:%d at %x !",gDevInfo.cDeviceId,info,uxTaskGetStackHighWaterMark(NULL),AT24C08_ReadOneByte(FLASH_FLAG_ADDR),AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR),AT24C08_ReadOneByte(RESET_CNT_ADDR),AT24C08_ReadOneByte(HBS_CNT),GetQOS(),SCB->VTOR);
+..\..\RTOS\USER\OTA.c(330): warning:  #167-D: argument of type "unsigned char *" is incompatible with parameter of type "const char *"
+  		for (i = strlen(tbuf); i < 102; i++) tbuf[i] = i%10 +48;
+..\..\RTOS\USER\OTA.c(332): warning:  #223-D: function "SendATCmd" declared implicitly
           SendATCmd(msgBuf, 3000, ">");//为何发布会影响订阅？导致MQTT升级中丢包，不影响http
-..\..\RTOS\USER\OTA.c(334): warning:  #223-D: function "MyFLASH_ProgramHalfWord" declared implicitly
+..\..\RTOS\USER\OTA.c(384): warning:  #223-D: function "MyFLASH_ProgramHalfWord" declared implicitly
   		MyFLASH_ProgramHalfWord(App+i*2+Pack_Index*1024,Uart3Rxbuf[i*2+12+offset]|Uart3Rxbuf[i*2+13+offset]<<8);
-..\..\RTOS\USER\OTA.c(340): warning:  #223-D: function "OTA_Reboot" declared implicitly
+..\..\RTOS\USER\OTA.c(390): warning:  #223-D: function "OTA_Reboot" declared implicitly
   		OTA_Reboot();
-..\..\RTOS\USER\OTA.c(376): warning:  #223-D: function "Erase_page" declared implicitly
+..\..\RTOS\USER\OTA.c(426): warning:  #223-D: function "Erase_page" declared implicitly
   		Erase_page(BACKUP_FLAG_ADDR,50);
-..\..\RTOS\USER\OTA.c(387): warning:  #223-D: function "MyFLASH_ProgramHalfWord" declared implicitly
+..\..\RTOS\USER\OTA.c(436): warning:  #223-D: function "MyFLASH_ProgramHalfWord" declared implicitly
   		MyFLASH_ProgramHalfWord(App+i*2+Pack_Index*1024,Uart3Rxbuf[i*2+12+offset]|Uart3Rxbuf[i*2+13+offset]<<8);
-..\..\RTOS\USER\OTA.c(404): warning:  #223-D: function "memcpy" declared implicitly
-  			memcpy(Uart3Rxbuf,Uart3IntRxbuf,Uart3IntRxLen);//把缓冲区的数据，放入需要解析的数组
-..\..\RTOS\USER\OTA.c(418): warning:  #223-D: function "memcpy" declared implicitly
-  			memcpy(Uart3Rxbuf,Uart3IntRxbuf,Uart3IntRxLen);//把缓冲区的数据，放入需要解析的数组
-..\..\RTOS\USER\OTA.c(434): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
+..\..\RTOS\USER\OTA.c(490): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
   	u8 status=AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR);
-..\..\RTOS\USER\OTA.c(439): warning:  #223-D: function "FeedDog" declared implicitly
+..\..\RTOS\USER\OTA.c(495): warning:  #223-D: function "FeedDog" declared implicitly
   		FeedDog();
-..\..\RTOS\USER\OTA.c(453): warning:  #223-D: function "strstr" declared implicitly
+..\..\RTOS\USER\OTA.c(507): warning:  #223-D: function "http_chunked_download" declared implicitly
   				if(strstr((char*)Uart3Rxbuf,strbuf)!=NULL) http_chunked_download();
-..\..\RTOS\USER\OTA.c(453): warning:  #223-D: function "http_chunked_download" declared implicitly
-  				if(strstr((char*)Uart3Rxbuf,strbuf)!=NULL) http_chunked_download();
-..\..\RTOS\USER\OTA.c(455): warning:  #223-D: function "strstr" declared implicitly
-  				if(strstr((char*)Uart3Rxbuf,strbuf)!=NULL)	NVIC_SystemReset(); //远程重启命令
-..\..\RTOS\USER\OTA.c(458): warning:  #223-D: function "strstr" declared implicitly
-  			if(strstr((char*)Uart3Rxbuf,"messagePayload")!=NULL)
-..\..\RTOS\USER\OTA.c(469): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
-  					AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0xe3); //标记升级状态标志为升级超时错误，重启恢复备份程序
-..\..\RTOS\USER\OTA.c(479): warning:  #223-D: function "Erase_page" declared implicitly
+..\..\RTOS\USER\OTA.c(523): warning:  #223-D: function "HeartBeatACK" declared implicitly
+  					HeartBeatACK(Uart3Rxbuf);
+..\..\RTOS\USER\OTA.c(532): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  					AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0x05); //标记升级状态标志为升级超时错误，重启后进入应用程序，不在恢复备份程序（原来是e3，因为改变了备份流程，所以恢复会导致应用被错误覆盖）
+..\..\RTOS\USER\OTA.c(543): warning:  #223-D: function "Erase_page" declared implicitly
   	Erase_page(START_ADDRESS,size/0x800+1); //擦除升级区
-..\..\RTOS\USER\OTA.c(497): warning:  #223-D: function "strstr" declared implicitly
-  	char* content_length = strstr(md5, ",FileSize=");
-..\..\RTOS\USER\OTA.c(497): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "char *"
-  	char* content_length = strstr(md5, ",FileSize=");
-..\..\RTOS\USER\OTA.c(499): warning:  #223-D: function "atol" declared implicitly
-  	long file_size = atol(content_length + 10); // 跳过",FileSize="
-..\..\RTOS\USER\OTA.c(503): warning:  #223-D: function "calc_app2_md5" declared implicitly
+..\..\RTOS\USER\OTA.c(546): warning:  #223-D: function "FeedDog" declared implicitly
+  		FeedDog();//真正的原因是拷贝64K字节时间也会过长，没有喂狗从而导致重启10.23解决
+..\..\RTOS\USER\OTA.c(570): warning:  #223-D: function "calc_app2_md5" declared implicitly
   	calc_app2_md5(BACKUP_FLAG_ADDR, file_size, md5_val);
-..\..\RTOS\USER\OTA.c(523): warning:  #223-D: function "strcmp" declared implicitly
-  	if (strcmp(md5_str, md5) == 0) {
-..\..\RTOS\USER\OTA.c(492): warning:  #177-D: variable "context"  was declared but never referenced
+..\..\RTOS\USER\OTA.c(559): warning:  #177-D: variable "context"  was declared but never referenced
   	MD5_CTX context;
-..\..\RTOS\USER\OTA.c(493): warning:  #177-D: variable "digest"  was declared but never referenced
+..\..\RTOS\USER\OTA.c(560): warning:  #177-D: variable "digest"  was declared but never referenced
   	unsigned char digest[16];
-..\..\RTOS\USER\OTA.c(494): warning:  #177-D: variable "buf"  was declared but never referenced
+..\..\RTOS\USER\OTA.c(561): warning:  #177-D: variable "buf"  was declared but never referenced
   	char buf[256];
-..\..\RTOS\USER\OTA.c(548): warning:  #1295-D: Deprecated declaration GetQOS - give arg types
+..\..\RTOS\USER\OTA.c(615): warning:  #1295-D: Deprecated declaration GetQOS - give arg types
   extern int GetQOS();
-..\..\RTOS\USER\OTA.c(549): warning:  #1295-D: Deprecated declaration uxTaskGetStackHighWaterMark - give arg types
+..\..\RTOS\USER\OTA.c(616): warning:  #1295-D: Deprecated declaration uxTaskGetStackHighWaterMark - give arg types
   extern int uxTaskGetStackHighWaterMark();
-..\..\RTOS\USER\OTA.c(555): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
+..\..\RTOS\USER\OTA.c(618): warning:  #159-D: declaration is incompatible with previous "HeartBeatACK"  (declared at line 523)
+  void HeartBeatACK(char* pMsg)
+..\..\RTOS\USER\OTA.c(621): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  	AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0); //收到心跳信号，清除升级状态标志，避免误判为升级失败
+..\..\RTOS\USER\OTA.c(625): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
+  	printf("id=%s,ok=%s,mem:%d flg:%d sta:%x cnt:%d hbs:%d qos:%d at %x !",gDevInfo.cDeviceId,"HBS",uxTaskGetStackHighWaterMark(NULL),AT24C08_ReadOneByte(FLASH_FLAG_ADDR),AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR),AT24C08_ReadOneByte(RESET_CNT_ADDR),AT24C08_ReadOneByte(HBS_CNT),GetQOS(),SCB->VTOR);
+..\..\RTOS\USER\OTA.c(640): warning:  #223-D: function "AT24C08_ReadOneByte" declared implicitly
   	u8 status=AT24C08_ReadOneByte(FLASH_UPDATE_STATUS_ADDR);
-..\..\RTOS\USER\OTA.c(560): warning:  #223-D: function "FeedDog" declared implicitly
+..\..\RTOS\USER\OTA.c(645): warning:  #223-D: function "FeedDog" declared implicitly
   		FeedDog();
-..\..\RTOS\USER\OTA.c(572): warning:  #223-D: function "strstr" declared implicitly
-  				if(strstr((char*)Uart3Rxbuf,strbuf)!=NULL)
-..\..\RTOS\USER\OTA.c(574): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+..\..\RTOS\USER\OTA.c(666): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
   					AT24C08_WriteOneByte(FLASH_UPDATE_FLAG_ADDR,1); //标记升级状标志进入OTA程序
-..\..\RTOS\USER\OTA.c(578): warning:  #223-D: function "strstr" declared implicitly
-  				if(strstr((char*)Uart3Rxbuf,strbuf)!=NULL)	NVIC_SystemReset(); //远程重启命令
-..\..\RTOS\USER\OTA.c(580): warning:  #223-D: function "strstr" declared implicitly
-  				if(strstr((char*)Uart3Rxbuf,strbuf)!=NULL)flag=1; //识别设备ID的远程升级启动命令，避免其他设备误触发OTA
-..\..\RTOS\USER\OTA.c(582): warning:  #223-D: function "strstr" declared implicitly
-  				char *md5=strstr((char*)Uart3Rxbuf,strbuf);
-..\..\RTOS\USER\OTA.c(582): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "char *"
-  				char *md5=strstr((char*)Uart3Rxbuf,strbuf);
-..\..\RTOS\USER\OTA.c(585): warning:  #223-D: function "strlen" declared implicitly
-  					md5=md5+strlen(cDeviceId)+5; 
-..\..\RTOS\USER\OTA.c(590): warning:  #513-D: a value of type "int" cannot be assigned to an entity of type "char *"
-  				md5=strstr((char*)Uart3Rxbuf,strbuf);
-..\..\RTOS\USER\OTA.c(594): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "char *"
-  					char* endchar=strstr(md5,"\n");  *endchar='\0'; //去掉换行符后面的多余字符					
-..\..\RTOS\USER\OTA.c(601): warning:  #513-D: a value of type "int" cannot be assigned to an entity of type "char *"
-  				md5=strstr((char*)Uart3Rxbuf,"messagePayload");
-..\..\RTOS\USER\OTA.c(613): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
-  		AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0);
-..\..\RTOS\USER\OTA.c(627): warning:  #223-D: function "FeedDog" declared implicitly
+..\..\RTOS\USER\OTA.c(670): warning:  #223-D: function "HttpFileDownload" declared implicitly
+  				if(strstr((char*)Uart3Rxbuf,strbuf)!=NULL)	HttpFileDownload("OTA.bin"); //Http 下载OTA.bin程序文件 @10.27
+..\..\RTOS\USER\OTA.c(672): warning:  #223-D: function "reboot" declared implicitly
+  				if(strstr((char*)Uart3Rxbuf,strbuf)!=NULL)	reboot("Receive Remote Reset command!"); //远程重启命令
+..\..\RTOS\USER\OTA.c(736): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  		AT24C08_WriteOneByte(DOG_FLAG_ADDR,0xAA);
+..\..\RTOS\USER\OTA.c(737): warning:  #223-D: function "reboot" declared implicitly
+  		if(flag!=0x55) reboot("1 hour no heartbeat, Dog force restart!");
+..\..\RTOS\USER\OTA.c(638): warning:  #177-D: variable "length"  was declared but never referenced
+  	static int length=0;
+..\..\RTOS\USER\OTA.c(743): warning:  #159-D: declaration is incompatible with previous "reboot"  (declared at line 672)
+  void reboot(char *reason)
+..\..\RTOS\USER\OTA.c(746): warning:  #140-D: too many arguments in function call
+  	publishMD5(reason);
+..\..\RTOS\USER\OTA.c(752): warning:  #111-D: statement is unreachable
+  	NVIC_SystemReset();
+..\..\RTOS\USER\OTA.c(763): warning:  #223-D: function "FeedDog" declared implicitly
   		FeedDog();
-..\..\RTOS\USER\OTA.c(641): warning:  #223-D: function "SendATCmd" declared implicitly
+..\..\RTOS\USER\OTA.c(777): warning:  #223-D: function "SendATCmd" declared implicitly
   	SendATCmd("AT+QMTCFG=\"version\",0,4\r\n",3000,"OK");
-..\..\RTOS\USER\OTA.c(646): warning:  #223-D: function "strncmp" declared implicitly
-  	if((strncmp(id,"@@@",3)==0)) strcpy(id,"GID_Equip@@@e_000_000052");
-..\..\RTOS\USER\OTA.c(646): warning:  #223-D: function "strcpy" declared implicitly
-  	if((strncmp(id,"@@@",3)==0)) strcpy(id,"GID_Equip@@@e_000_000052");
-..\..\RTOS\USER\OTA.c(663): warning:  #223-D: function "SendATCmd" declared implicitly
+..\..\RTOS\USER\OTA.c(787): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "char *"
+  	char *back=SendATCmd(cmd,3000,"+QMTCONN: 0,0,0");
+..\..\RTOS\USER\OTA.c(802): warning:  #223-D: function "SendATCmd" declared implicitly
   	SendATCmd("AT+QIOPEN=1,0,\"TCP\",\"service-ydxf.oss-cn-beijing.aliyuncs.com\",80,0,1\r\n",3000,"+QIOPEN: 0,0");
-..\..\RTOS\USER\OTA.c(675): warning:  #223-D: function "SendATCmd" declared implicitly
+..\..\RTOS\USER\OTA.c(814): warning:  #223-D: function "SendATCmd" declared implicitly
   	SendATCmd("AT+QIOPEN=1,0,\"TCP\",\"service-ydxf.oss-cn-beijing.aliyuncs.com\",80,0,1\r\n",3000,"+QIOPEN: 0,0");
-..\..\RTOS\USER\OTA.c(686): warning:  #223-D: function "SendATCmd" declared implicitly
+..\..\RTOS\USER\OTA.c(825): warning:  #223-D: function "SendATCmd" declared implicitly
   	SendATCmd("AT+QIOPEN=1,0,\"TCP\",\"service-ydxf.oss-cn-beijing.aliyuncs.com\",80,0,1\r\n",3000,"+QIOPEN: 0,0");
-..\..\RTOS\USER\OTA.c(692): warning:  #223-D: function "FeedDog" declared implicitly
+..\..\RTOS\USER\OTA.c(831): warning:  #223-D: function "FeedDog" declared implicitly
   	FeedDog();
-..\..\RTOS\USER\OTA.c(698): warning:  #223-D: function "strlen" declared implicitly
-  	for(i=0;i<strlen(strbuf);i++)
-..\..\RTOS\USER\OTA.c(731): warning:  #223-D: function "memset" declared implicitly
-      memset(info, 0, sizeof(http_response_info));
-..\..\RTOS\USER\OTA.c(735): warning:  #223-D: function "strstr" declared implicitly
-      if (strstr(response, "HTTP/") == response) {
-..\..\RTOS\USER\OTA.c(735): warning:  #42-D: operand types are incompatible ("int" and "const char *")
-      if (strstr(response, "HTTP/") == response) {
-..\..\RTOS\USER\OTA.c(740): warning:  #223-D: function "strstr" declared implicitly
-      const char *content_length_ptr = strstr(response, "Content-Length: ");
-..\..\RTOS\USER\OTA.c(740): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "const char *"
-      const char *content_length_ptr = strstr(response, "Content-Length: ");
-..\..\RTOS\USER\OTA.c(746): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "const char *"
-      const char *content_range_ptr = strstr(response, "Content-Range: ");
-..\..\RTOS\USER\OTA.c(753): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "const char *"
-      const char *content_type_ptr = strstr(response, "Content-Type: ");
-..\..\RTOS\USER\OTA.c(759): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "const char *"
-      const char *etag_ptr = strstr(response, "ETag: ");
-..\..\RTOS\USER\OTA.c(765): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "const char *"
-      const char *last_modified_ptr = strstr(response, "Last-Modified: ");
-..\..\RTOS\USER\OTA.c(771): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "const char *"
-      const char *empty_line = strstr(response, "\r\n\r\n");
-..\..\RTOS\USER\OTA.c(775): warning:  #513-D: a value of type "int" cannot be assigned to an entity of type "const char *"
-          empty_line = strstr(response, "\n\n");
-..\..\RTOS\USER\OTA.c(734): warning:  #177-D: variable "status_line"  was declared but never referenced
+..\..\RTOS\USER\OTA.c(873): warning:  #177-D: variable "status_line"  was declared but never referenced
       const char *status_line = response;
-..\..\RTOS\USER\OTA.c(803): warning:  #223-D: function "strlen" declared implicitly
-  		usart3_send((unsigned char*)cmdBuff, strlen(cmdBuff));
-..\..\RTOS\USER\OTA.c(853): warning:  #223-D: function "strlen" declared implicitly
-  	sprintf(cmd0,"AT+QISEND=0,%d\r\n",strlen(cmd1));
-..\..\RTOS\USER\OTA.c(855): warning:  #223-D: function "SendATCmd" declared implicitly
+..\..\RTOS\USER\OTA.c(994): warning:  #223-D: function "SendATCmd" declared implicitly
   	SendATCmd(cmd0,3000,">");//40是长度但不能算回车换行
-..\..\RTOS\USER\OTA.c(863): warning:  #223-D: function "SendATCmd" declared implicitly
+..\..\RTOS\USER\OTA.c(1002): warning:  #223-D: function "SendATCmd" declared implicitly
   	SendATCmd("AT+QIOPEN=1,0,\"TCP\",\"service-ydxf.oss-cn-beijing.aliyuncs.com\",80,0,1\r\n",3000,"+QIOPEN: 0,0");
-..\..\RTOS\USER\OTA.c(867): warning:  #223-D: function "FeedDog" declared implicitly
+..\..\RTOS\USER\OTA.c(1006): warning:  #223-D: function "FeedDog" declared implicitly
   		FeedDog();
-..\..\RTOS\USER\OTA.c(880): warning:  #223-D: function "strlen" declared implicitly
-  		sprintf(cmd0,"AT+QISEND=0,%d\r\n",strlen(cmd1));
-..\..\RTOS\USER\OTA.c(882): warning:  #223-D: function "SendATCmd" declared implicitly
+..\..\RTOS\USER\OTA.c(1021): warning:  #223-D: function "SendATCmd" declared implicitly
   	SendATCmd(cmd0,3000,">");//40是长度但不能算回车换行
-..\..\RTOS\USER\OTA.c(885): warning:  #120-D: return value type does not match the function type
+..\..\RTOS\USER\OTA.c(1024): warning:  #120-D: return value type does not match the function type
   	return SendATCmd(cmd1,3000,"Content-Length:");
-..\..\RTOS\USER\OTA.c(888): warning:  #550-D: parameter "response"  was set but never used
+..\..\RTOS\USER\OTA.c(1027): warning:  #550-D: parameter "response"  was set but never used
   void recv_from_server(char *response, int length)
-..\..\RTOS\USER\OTA.c(910): warning:  #223-D: function "strstr" declared implicitly
-  	char* content_length = strstr(response, "Content-Range: bytes 0-10/");
-..\..\RTOS\USER\OTA.c(910): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "char *"
-  	char* content_length = strstr(response, "Content-Range: bytes 0-10/");
-..\..\RTOS\USER\OTA.c(912): warning:  #223-D: function "atol" declared implicitly
-  		long file_size = atol(content_length + 26); // 跳过"Content-Length: "
-..\..\RTOS\USER\OTA.c(927): warning:  #223-D: function "MyFLASH_ProgramHalfWord" declared implicitly
-  			MyFLASH_ProgramHalfWord(FLASH_APP2_ADDR+i*2+Pack_Index*CHUNK_SIZE,Uart3Rxbuf[i*2+offset]|Uart3Rxbuf[i*2+offset+1]<<8);
-..\..\RTOS\USER\OTA.c(951): warning:  #223-D: function "strstr" declared implicitly
-          char* body_start = strstr((char*)Uart3Rxbuf, "Content-Length:");
-..\..\RTOS\USER\OTA.c(951): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "char *"
-          char* body_start = strstr((char*)Uart3Rxbuf, "Content-Length:");
-..\..\RTOS\USER\OTA.c(952): warning:  #513-D: a value of type "int" cannot be assigned to an entity of type "char *"
-          body_start = strstr((char*)body_start, "\r\n\r\n");
-..\..\RTOS\USER\OTA.c(956): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
-  					AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0xe2);
-..\..\RTOS\USER\OTA.c(980): warning:  #940-D: missing return statement at end of non-void function "download_in_chunks" 
+..\..\RTOS\USER\OTA.c(1066): warning:  #223-D: function "MyFLASH_ProgramHalfWord" declared implicitly
+  			MyFLASH_ProgramHalfWord(BACKUP_FLAG_ADDR+PAGE_SIZE*2048+i*2+Pack_Index*CHUNK_SIZE,Uart3Rxbuf[i*2+offset]|Uart3Rxbuf[i*2+offset+1]<<8);
+..\..\RTOS\USER\OTA.c(1095): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  			AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0xe8);
+..\..\RTOS\USER\OTA.c(1121): warning:  #940-D: missing return statement at end of non-void function "download_in_chunks" 
   }
-..\..\RTOS\USER\OTA.c(999): warning:  #223-D: function "calc_app2_md5" declared implicitly
-  	calc_app2_md5(FLASH_APP2_ADDR, file_size, md5_val);
-..\..\RTOS\USER\OTA.c(1000): warning:  #223-D: function "print_md5" declared implicitly
+..\..\RTOS\USER\OTA.c(1140): warning:  #223-D: function "calc_app2_md5" declared implicitly
+  	calc_app2_md5(BACKUP_FLAG_ADDR+PAGE_SIZE*2048, file_size, md5_val);
+..\..\RTOS\USER\OTA.c(1141): warning:  #223-D: function "print_md5" declared implicitly
   	print_md5(md5_val);
-..\..\RTOS\USER\OTA.c(1005): warning:  #223-D: function "strncpy" declared implicitly
-  	strncpy(etag_md5_str, g_http_info.etag, 32);
-..\..\RTOS\USER\OTA.c(1014): warning:  #223-D: function "strcasecmp" declared implicitly
-  	if(strcasecmp(local_md5_str, etag_md5_str) == 0) {
-..\..\RTOS\USER\OTA.c(1025): warning:  #940-D: missing return statement at end of non-void function "merge_chunks" 
-  }
-..\..\RTOS\USER\OTA.c(1034): warning:  #223-D: function "strstr" declared implicitly
-      char* content_length = strstr(response,"BinVer=");
-..\..\RTOS\USER\OTA.c(1034): warning:  #144-D: a value of type "int" cannot be used to initialize an entity of type "char *"
-      char* content_length = strstr(response,"BinVer=");
-..\..\RTOS\USER\OTA.c(1039): warning:  #226-D: invalid format string conversion
-  		printf("file_size=%d .  %D\r\n",major, minor);
-..\..\RTOS\USER\OTA.c(1043): warning:  #940-D: missing return statement at end of non-void function "NoUpgrade" 
-  }
-..\..\RTOS\USER\OTA.c(1044): warning:  #159-D: declaration is incompatible with previous "http_chunked_download"  (declared at line 453)
-  void http_chunked_download() {
-..\..\RTOS\USER\OTA.c(1046): warning:  #223-D: function "SendATCmd" declared implicitly
-  	SendATCmd("AT+QIOPEN=1,0,\"TCP\",\"service-ydxf.oss-cn-beijing.aliyuncs.com\",80,0,1\r\n",3000,"+QIOPEN: 0,0");
-..\..\RTOS\USER\OTA.c(1051): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
-  		AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0xe8); //标记升级状态,前后台程序相同，无需升级
-..\..\RTOS\USER\OTA.c(1070): warning:  #223-D: function "FeedDog" declared implicitly
+..\..\RTOS\USER\OTA.c(1167): warning:  #223-D: function "calc_app2_md5" declared implicitly
+  	calc_app2_md5(FLASH_APP2_ADDR, file_size, md5_val);
+..\..\RTOS\USER\OTA.c(1168): warning:  #223-D: function "print_md5" declared implicitly
+  	print_md5(md5_val);
+..\..\RTOS\USER\OTA.c(1198): warning:  #223-D: function "FeedDog" declared implicitly
   		FeedDog();
-..\..\RTOS\USER\OTA.c(1086): warning:  #223-D: function "OTA_Reboot" declared implicitly
-  		OTA_Reboot();
-..\..\RTOS\USER\OTA.c(1089): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
-  				AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0xed);
-..\..\RTOS\USER\OTA.c(1092): warning:  #159-D: declaration is incompatible with previous "OTA_Reboot"  (declared at line 340)
-  void OTA_Reboot(void)
-..\..\RTOS\USER\OTA.c(1094): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
-  		AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,1); //标记升级状态成功，不是升级需求FLASH_UPDATE_FLAG_ADDR，标志成功
-..\..\RTOS\USER\OTA.c(1099): warning:  #159-D: declaration is incompatible with previous "calc_app2_md5"  (declared at line 224)
-  void calc_app2_md5(uint32_t addr, uint32_t size, uint8_t out_md5[16]) {
-..\..\RTOS\USER\OTA.c(1110): warning:  #223-D: function "memcpy" declared implicitly
-  		memcpy(block, (uint8_t *)(addr + offset), chunk);//rtos在内存管理上有bug。须#define MQTT_STK_SIZE 512*2  //原来512
-..\..\RTOS\USER\OTA.c(1121): warning:  #159-D: declaration is incompatible with previous "print_md5"  (declared at line 1000)
-  void print_md5(const uint8_t md5[16]) {
-..\..\RTOS\USER\OTA.c(1135): warning:  #223-D: function "strlen" declared implicitly
-  		usart3_send((unsigned char*)cmdBuff, strlen(cmdBuff));
-..\..\RTOS\USER\OTA.c(1176): warning:  #159-D: declaration is incompatible with previous "MyFLASH_ProgramHalfWord"  (declared at line 334)
-  void MyFLASH_ProgramHalfWord(uint32_t Address, uint16_t Data)
-..\..\RTOS\USER\OTA.c(1187): warning:  #223-D: function "SendATCmd" declared implicitly
-  	SendATCmd("AT+QMTCFG=\"version\",0,4\r\n",3000,"OK");
-..\..\RTOS\USER\OTA.c(1191): warning:  #223-D: function "strncmp" declared implicitly
-  	if((strncmp(id,"@@@",3)==0)) strcpy(id,"GID_Equip@@@e_000_000052");
-..\..\RTOS\USER\OTA.c(1191): warning:  #223-D: function "strcpy" declared implicitly
-  	if((strncmp(id,"@@@",3)==0)) strcpy(id,"GID_Equip@@@e_000_000052");
-..\..\RTOS\USER\OTA.c(1217): warning:  #223-D: function "strstr" declared implicitly
-  		if(strstr((char*)p,"GID_Equip@@@e_000_000052")==NULL) return;
-..\..\RTOS\USER\OTA.c(1218): warning:  #223-D: function "strstr" declared implicitly
-  		if(strstr((char*)p,"@@@")!=NULL) return;
-..\..\RTOS\USER\OTA.c(1232): warning:  #223-D: function "strlen" declared implicitly
-  	int len = strlen(clientid);
-..\..\RTOS\USER\OTA.c(1245): warning:  #1-D: last line of file ends without a newline
+..\..\RTOS\USER\OTA.c(1200): warning:  #223-D: function "Erase_page" declared implicitly
+  		if(offset % (PAGE_SIZE*2048)==0) Erase_page(BACKUP_FLAG_ADDR+offset, PAGE_SIZE); // 每40KB擦除一次
+..\..\RTOS\USER\OTA.c(1209): warning:  #223-D: function "Erase_page" declared implicitly
+  		if (offset % (PAGE_SIZE*2048)==0) {Erase_page(FLASH_APP2_ADDR+offset, PAGE_SIZE);	FeedDog();}
+..\..\RTOS\USER\OTA.c(1234): warning:  #226-D: invalid format string conversion
+  		printf("file_size=%d .  %D\r\n",major, minor);
+..\..\RTOS\USER\OTA.c(1238): warning:  #940-D: missing return statement at end of non-void function "NoUpgrade" 
   }
-..\..\RTOS\USER\OTA.c: 133 warnings, 0 errors
+..\..\RTOS\USER\OTA.c(1245): warning:  #223-D: function "Erase_page" declared implicitly
+  	Erase_page(BACKUP_FLAG_ADDR+PAGE_SIZE*2048,pages); 
+..\..\RTOS\USER\OTA.c(1247): warning:  #159-D: declaration is incompatible with previous "http_chunked_download"  (declared at line 507)
+  void http_chunked_download() {
+..\..\RTOS\USER\OTA.c(1249): warning:  #223-D: function "SendATCmd" declared implicitly
+  	SendATCmd("AT+QIOPEN=1,0,\"TCP\",\"service-ydxf.oss-cn-beijing.aliyuncs.com\",80,0,1\r\n",3000,"+QIOPEN: 0,0");
+..\..\RTOS\USER\OTA.c(1254): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  		AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0xe8); //标记升级状态,前后台程序相同，无需升级
+..\..\RTOS\USER\OTA.c(1275): warning:  #223-D: function "FeedDog" declared implicitly
+  		FeedDog();
+..\..\RTOS\USER\OTA.c(1293): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  		AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR, UPDATE_OK);
+..\..\RTOS\USER\OTA.c(1295): warning:  #223-D: function "OTA_Reboot" declared implicitly
+  		OTA_Reboot();
+..\..\RTOS\USER\OTA.c(1299): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  				AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0xed);
+..\..\RTOS\USER\OTA.c(1302): warning:  #159-D: declaration is incompatible with previous "OTA_Reboot"  (declared at line 390)
+  void OTA_Reboot(void)
+..\..\RTOS\USER\OTA.c(1304): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  		AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,1); //标记升级状态成功，不是升级需求FLASH_UPDATE_FLAG_ADDR，标志成功
+..\..\RTOS\USER\OTA.c(1309): warning:  #159-D: declaration is incompatible with previous "calc_app2_md5"  (declared at line 257)
+  void calc_app2_md5(uint32_t addr, uint32_t size, uint8_t out_md5[16]) {
+..\..\RTOS\USER\OTA.c(1331): warning:  #159-D: declaration is incompatible with previous "print_md5"  (declared at line 1141)
+  void print_md5(const uint8_t md5[16]) {
+..\..\RTOS\USER\OTA.c(1386): warning:  #159-D: declaration is incompatible with previous "MyFLASH_ProgramHalfWord"  (declared at line 384)
+  void MyFLASH_ProgramHalfWord(uint32_t Address, uint16_t Data)
+..\..\RTOS\USER\OTA.c(1397): warning:  #223-D: function "SendATCmd" declared implicitly
+  	SendATCmd("AT+QMTCFG=\"version\",0,4\r\n",3000,"OK");
+..\..\RTOS\USER\OTA.c(1512): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  			AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0xe8);
+..\..\RTOS\USER\OTA.c(1529): warning:  #940-D: missing return statement at end of non-void function "DownloadChunks" 
+  }
+..\..\RTOS\USER\OTA.c(1558): warning:  #159-D: declaration is incompatible with previous "HttpFileDownload"  (declared at line 670)
+  void HttpFileDownload(char *fname) {
+..\..\RTOS\USER\OTA.c(1562): warning:  #223-D: function "SendATCmd" declared implicitly
+  	SendATCmd("AT+QIOPEN=1,0,\"TCP\",\"service-ydxf.oss-cn-beijing.aliyuncs.com\",80,0,1\r\n",3000,"+QIOPEN: 0,0");
+..\..\RTOS\USER\OTA.c(1567): warning:  #223-D: function "AT24C08_WriteOneByte" declared implicitly
+  		AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR,0xe8); //标记升级状态,前后台程序相同，无需升级
+..\..\RTOS\USER\OTA.c(1577): warning:  #223-D: function "FeedDog" declared implicitly
+  	FeedDog();
+..\..\RTOS\USER\OTA.c: 112 warnings, 0 errors
+compiling protocol.c...
+..\SYSTEM\common\protocol.c(27): warning:  #177-D: variable "iResult"  was declared but never referenced
+  	int iResult = 0;
+..\SYSTEM\common\protocol.c(86): warning:  #177-D: variable "tmp"  was declared but never referenced
+  		  int tmp = 0;
+..\SYSTEM\common\protocol.c(95): warning:  #177-D: variable "DevInfobuff"  was declared but never referenced
+  			DevInfo DevInfobuff = {0}; 
+..\SYSTEM\common\protocol.c(804): warning:  #546-D: transfer of control bypasses initialization of:
+            variable "pOptype"  (declared at line 832)
+            variable "pSwstate"  (declared at line 843)
+            variable "pDeviceType"  (declared at line 857)
+            variable "pMQTTServeraddr"  (declared at line 881)
+            variable "pMQTTport"  (declared at line 892)
+            variable "pUserName"  (declared at line 902)
+            variable "pPassword"  (declared at line 914)
+            variable "pItemType"  (declared at line 930)
+            variable "pResult"  (declared at line 962)
+  				switch(code){			
+  				^
+..\SYSTEM\common\protocol.c(1145): warning:  #177-D: variable "buff"  was declared but never referenced
+  		char buff[128] = {0};
+..\SYSTEM\common\protocol.c(1524): warning:  #940-D: missing return statement at end of non-void function "Parse10011" 
+  }
+..\SYSTEM\common\protocol.c(1675): warning:  #940-D: missing return statement at end of non-void function "Parse10006" 
+  }
+..\SYSTEM\common\protocol.c(1681): warning:  #940-D: missing return statement at end of non-void function "Parse10013" 
+  }
+..\SYSTEM\common\protocol.c(1709): warning:  #940-D: missing return statement at end of non-void function "ParseProductProtocol" 
+  }
+..\SYSTEM\common\protocol.c: 9 warnings, 0 errors
 linking...
-Program Size: Code=89016 RO-data=6060 RW-data=348 ZI-data=39068  
+Program Size: Code=91456 RO-data=6204 RW-data=336 ZI-data=39064  
 FromELF: creating hex file...
 After Build - User command #1: fromelf --bin -o "..\OBJ\OTA.bin" "..\OBJ\OTA.axf"
-"..\OBJ\OTA.axf" - 0 Error(s), 136 Warning(s).
+"..\OBJ\OTA.axf" - 0 Error(s), 138 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -320,7 +347,7 @@ Package Vendor: Keil
   C:\Users\duhlx\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include
 
 <h2>Collection of Component Files used:</h2>
-Build Time Elapsed:  00:00:01
+Build Time Elapsed:  00:00:05
 </pre>
 </body>
 </html>

@@ -35,3 +35,15 @@
 ..\obj\ota.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 ..\obj\ota.o: ..\..\RTOS\USER\md5.h
 ..\obj\ota.o: ..\SYSTEM\common\config.h
+..\obj\ota.o: ..\SYSTEM\common\protocol.h
+..\obj\ota.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
+..\obj\ota.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+..\obj\ota.o: ..\MQTT\transport.h
+..\obj\ota.o: ..\MQTT\MQTTPacket.h
+..\obj\ota.o: ..\MQTT\MQTTConnect.h
+..\obj\ota.o: ..\MQTT\MQTTPacket.h
+..\obj\ota.o: ..\MQTT\MQTTPublish.h
+..\obj\ota.o: ..\MQTT\MQTTSubscribe.h
+..\obj\ota.o: ..\MQTT\MQTTUnsubscribe.h
+..\obj\ota.o: ..\MQTT\MQTTFormat.h
+..\obj\ota.o: ..\MQTT\StackTrace.h
