@@ -32,8 +32,8 @@ void WDT_Init(void)
                           = LsiFreq/(32 * 4)
                           = LsiFreq/128
    */
-  IWDG_SetReload(4095*2);//通过这里调节看门狗复位时间（4095*2=不能超过4秒），这个值越大，复位时间越长LsiFreq/64
-
+  IWDG_SetReload(4095*4);//通过这里调节看门狗复位时间（4095*2=不能超过4秒），这个值越大，复位时间越长LsiFreq/64
+  //实测改变大小没有作用，一般就在4秒以内
   /* Reload IWDG counter */
   IWDG_ReloadCounter();
 
