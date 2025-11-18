@@ -1,3 +1,4 @@
+#include "OTA.h"
 #include "delay.h"
 #include "sys.h"
 #include "string.h"
@@ -15,9 +16,9 @@
 #include "myrtc.h"
 #include "sht30.h"
 #include "med_ADS1220.h"
-#include "OTA.h"
 #include "FreeRTOS.h"
 #include "task.h"
+
 // 多线程相关说明
 // 任务优先级
 #define START_TASK_PRIO 1
@@ -47,7 +48,7 @@ void OTA_task(void *pvParameters);
 #define SENSOR_TASK_PRIO 4
 // 任务堆栈大小
 #define SENSOR_STK_SIZE 10
-// 任务句柄
+// 任务句柄 
 TaskHandle_t SENSORTask_Handler;
 // 任务函数
 void sensor_task(void *pvParameters);
@@ -72,7 +73,7 @@ int main(void)
     usart3_init();
     uart1_init(9600);
     uart2_init(9600);
-    printf("\n\n\n\n\n\n\n\n\n\n\n\n                  OTA1.185 start on RTOS at %x.\r\n",SCB->VTOR);
+    printf("\n\n\n\n\n\n\n\n\n\n\n\n                  OTA1.195 start on RTOS at %x.\r\n",SCB->VTOR);
     float fDepthValue = 0;
     float fTemp18B20  = 0;
     // EEPROM初始化
@@ -94,7 +95,7 @@ int main(void)
     u8 ResetCount = ResetCnt();//读取连续复位次数同时复位次数加一
     boot_main(); //检查升级标志，决定是否进入用户程序
     OLED_Init();//OLED初始化不能进行两次，否则会死机，所以放在后面
-    OLED_ShowString(20, 24, "易 点 消 防", OLED_8X16);
+    OLED_ShowString(20, 24, "易.点.消.防", OLED_8X16);
     OLED_Update();
     Init18B20_GPIO();
     MyRTC_Init();
@@ -247,8 +248,8 @@ int Task_Processing(void)
     OLED_Update();
     if (g_Uptime++ % 150 == 0) 
     {//实测15秒左右
-        unsigned char tbuf[32];
-        sprintf(tbuf, "{ wait g_Uptime=%d }", g_Uptime);
+        char tbuf[32];
+        sprintf(tbuf, "{wait g_Uptime=%d }", g_Uptime);
         publish(tbuf);
         if (g_Uptime >=6000) {
             // todo:10分钟升级超时复位
