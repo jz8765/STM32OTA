@@ -73,7 +73,7 @@ int main(void)
     usart3_init();
     uart1_init(9600);
     uart2_init(9600);
-    printf("\n\n\n\n\n\n\n\n\n\n\n\n                  OTA1.195 start on RTOS at %x.\r\n",SCB->VTOR);
+    printf("\n\n\n\n\n\n\n\n\n\n\n\n                  OTA1.200 start on RTOS at %x.\r\n",SCB->VTOR);
     float fDepthValue = 0;
     float fTemp18B20  = 0;
     // EEPROM初始化
@@ -220,37 +220,48 @@ void SysTick_Handler(void)
 int Task_Processing(void)
 {
     char cClientID[64];
-    int iRet        = 0;
+    int iRet = 0;
+    static int errCnt = 0;
     if (0 == CC_EC20_4G.MQTT_ConnectState) {
-        int times       = 10;
-        sprintf(cClientID, "%s", gDevInfo.cDeviceId);
-        do {
-            printf("Init_4G:%d\r\n", iRet);
-            iRet = Init_4G();
-            times--;
-            if(0==CreatMqtt(cClientID)) iRet=-1;// 创建MQTT连接失败继续重连
-            if (times == 0) {//10次以后重启
-            while(1)  printf("Connect 10 times out ! iRet=%d\r\n",iRet);
-            }
-        } while (iRet < 9);
-        CC_EC20_4G.MQTT_ConnectState = 1;
-        printf("clientID:%s\r\n", cClientID);
-        // 订阅主题也要和后台一致
-        // 自编后台测试程序可以完成收发数据，分包传送二进制文件
-        OLED_ClearArea(44, 36, 84, 16);
-        if(CC_EC20_4G.MQTT_ConnectState==1) OLED_ShowString(44, 36, "已连接", OLED_8X16);
-        else OLED_ShowString(44, 36, "未连接", OLED_8X16);
+    int times       = 10;
+    sprintf(cClientID, "%s", gDevInfo.cDeviceId);
+    do {
+        printf("Init_4G:%d\r\n", iRet);
+        iRet = Init_4G();
+        times--;
+        if(0==CreatMqtt(cClientID)) iRet=-1;// 创建MQTT连接失败继续重连
+        if (times == 0) {//10次以后重启
+        while(1)  printf("Connect 10 times out ! iRet=%d\r\n",iRet);
+        }
+    } while (iRet < 9);
+    CC_EC20_4G.MQTT_ConnectState = 1;
+    printf("clientID:%s\r\n", cClientID);
+    // 订阅主题也要和后台一致
+    // 自编后台测试程序可以完成收发数据，分包传送二进制文件
+    OLED_ClearArea(44, 36, 84, 16);
+    if(CC_EC20_4G.MQTT_ConnectState==1) OLED_ShowString(44, 36, "已连接", OLED_8X16);
+    else OLED_ShowString(44, 36, "未连接", OLED_8X16);
     }
     usart3_recvOTA(30, "+QMTRECV:",gDevInfo.cDeviceId); // jz4
     float f = 0;
-    f = g_Uptime + (float)Uart3RxLen/1000.0f;
+    f = 6000 - g_Uptime + (float)Uart3RxLen/1000.0f;
     OLED_ShowFloatNum(42, 0, f, 4, 3,OLED_8X16);
     OLED_Update();
     if (g_Uptime++ % 150 == 0) 
     {//实测15秒左右
         char tbuf[32];
         sprintf(tbuf, "{wait g_Uptime=%d }", g_Uptime);
-        publish(tbuf);
+        //if(PublishMQTTMsg("demo/testMq4Iot", tbuf,strlen(tbuf))<0)
+        if(publish(tbuf)<0)
+        {
+            printf("errCnt:%d %s len=%d\r\n",errCnt,tbuf,strlen(tbuf));
+            if (errCnt++ >= 2)
+            {
+                printf("Error:Mqtt disconnect reboot the system....\r\n");
+                //硬复位4G模块
+                while(1);
+            }
+        }
         if (g_Uptime >=6000) {
             // todo:10分钟升级超时复位
             AT24C08_WriteOneByte(FLASH_UPDATE_STATUS_ADDR, 0x05); //标记升级状态标志为升级超时错误，重启后进入应用程序，不再恢复备份程序（原来是e3，因为改变了备份流程，所以恢复会导致应用被错误覆盖）
