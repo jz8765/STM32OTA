@@ -51,8 +51,6 @@ virtualFolder:
         - path: ../SYSTEM/common/OLED.h
         - path: ../SYSTEM/common/OLED_Data.c
         - path: ../SYSTEM/common/OLED_Data.h
-        - path: ../SYSTEM/common/key.c
-        - path: ../SYSTEM/common/key.h
         - path: ../SYSTEM/common/menushow.c
         - path: ../SYSTEM/common/menushow.h
         - path: ../../RTOS/SYSTEM/common/4G.h
@@ -63,6 +61,10 @@ virtualFolder:
         - path: ../../RTOS/SYSTEM/common/adc.h
         - path: ../../RTOS/SYSTEM/common/sema.c
         - path: ../../RTOS/SYSTEM/common/sema.h
+        - path: ../../RTOS/SYSTEM/common/key.c
+        - path: ../../RTOS/SYSTEM/common/key.h
+        - path: ../SYSTEM/common/LCD.c
+        - path: ../SYSTEM/common/LCD.h
       folders: []
     - name: CORE
       files:

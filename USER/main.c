@@ -18,6 +18,7 @@
 #include "med_ADS1220.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "LCD.h"
 
 // 多线程相关说明
 // 任务优先级
@@ -60,6 +61,7 @@ extern unsigned long g_Uptime;
 extern int g_flag;
 unsigned char mqttRecv[5] = {0};
 char cMyTopic[64];
+float  g_fTemp =0;
 MQTTCfg gMqttCfg                     = {0};
 DevInfo gDevInfo                     = {0};
 LiquidAlarmInfo gLiquidAlarmInfoBuff = {0};
@@ -92,11 +94,10 @@ int main(void)
     GPIO_Config_InitPCOutput();
     WDT_Init();  // 启动看门狗
    	FeedDog();
+//goto next;
     u8 ResetCount = ResetCnt();//读取连续复位次数同时复位次数加一
     boot_main(); //检查升级标志，决定是否进入用户程序
-    OLED_Init();//OLED初始化不能进行两次，否则会死机，所以放在后面
-    OLED_ShowString(20, 24, "易.点.消.防", OLED_8X16);
-    OLED_Update();
+//next:
     Init18B20_GPIO();
     MyRTC_Init();
     read_uid(uid);//cpu sn
@@ -105,6 +106,20 @@ int main(void)
     ReadServerCfg(&gMqttCfg);
     printf("gDevInfo.iIsMaster=%d.\r\n",gDevInfo.iIsMaster);
     ReadLiquidAlarmInfo(&gLiquidAlarmInfoBuff);
+
+    if (gLiquidAlarmInfoBuff.iRange == 1)
+	{
+		ControlLCDLight(1); 
+        
+		LCD_init();
+		ShowDeviceInfo();
+	}
+    else
+    {
+        OLED_Init();//OLED初始化不能进行两次，否则会死机，所以放在后面
+        OLED_ShowString(20, 24, "易.点.消.防", OLED_8X16);
+        OLED_Update();
+    }
     
     gFlagMaster = gDevInfo.iIsMaster;
     memcpy(cMyTopic, gMqttCfg.ServerTopic, strlen(gMqttCfg.ServerTopic));
@@ -113,12 +128,12 @@ int main(void)
     {
             fTemp18B20 = DS18B20_Get_Temp();
     }
-    OLED_ShowString(0, 0, "深度", OLED_8X16);
+    /*OLED_ShowString(0, 0, "深度", OLED_8X16);
     OLED_ShowString(34, 0, ":", OLED_8X16);
     OLED_ShowFloatNum(42, 0, fDepthValue/100, 1, 2,OLED_8X16);
-    OLED_ShowString(110, 0, "m", OLED_8X16);
+    OLED_ShowString(110, 0, "m", OLED_8X16);*/
 
-    OLED_ShowString(0, 18, "温度：", OLED_8X16);
+    /*OLED_ShowString(0, 18, "温度：", OLED_8X16);
     OLED_ShowString(34, 18, ":", OLED_8X16);
     OLED_ShowFloatNum(42, 18, fTemp18B20, 3, 3,OLED_8X16);
     OLED_ShowString(110, 18, "℃", OLED_8X16);
@@ -126,7 +141,7 @@ int main(void)
     OLED_ShowString(0, 36, "状态", OLED_8X16);
     OLED_ShowString(34, 36, ":", OLED_8X16);
     OLED_ShowString(44, 36, "未连接", OLED_8X16);
-    OLED_Update();
+    OLED_Update();*/
 
     FeedDog();
     // 创建开始任务
@@ -245,8 +260,8 @@ int Task_Processing(void)
     usart3_recvOTA(30, "+QMTRECV:",gDevInfo.cDeviceId); // jz4
     float f = 0;
     f = 6000 - g_Uptime + (float)Uart3RxLen/1000.0f;
-    OLED_ShowFloatNum(42, 0, f, 4, 3,OLED_8X16);
-    OLED_Update();
+    //OLED_ShowFloatNum(42, 0, f, 4, 3,OLED_8X16);
+    //OLED_Update();
     if (g_Uptime++ % 150 == 0) 
     {//实测15秒左右
         char tbuf[32];
